@@ -95,6 +95,23 @@
               </div>
             </label>
 
+            {# Project Pass (one-off) #}
+            <label class="label cursor-pointer justify-start gap-3 p-4 border border-base-300 rounded-lg hover:border-primary break-words">
+              <input type="radio" name="selected_tier" value="project" class="radio radio-primary shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="label-text font-semibold">{% trans 'PROJECT' %}</span>
+                  <span class="badge badge-sm badge-secondary">{{ tier_display.project }} {% trans 'one-off' %}</span>
+                </div>
+                <p class="text-sm text-base-content/70">
+                  {% trans '1 premium survey, patient data, all layouts, 6 months' %}
+                </p>
+                {% if project_saving_percent %}
+                <p class="text-xs text-success mt-1">{% blocktrans with saving=project_saving_percent %}{{ saving }}% cheaper than 6 months of Pro{% endblocktrans %}</p>
+                {% endif %}
+              </div>
+            </label>
+
             {# Team (consolidated) #}
             <label class="label cursor-pointer justify-start gap-3 p-4 border-2 border-primary rounded-lg hover:border-primary break-words" id="team-tier-label">
               <input type="radio" name="selected_tier" value="team_small" class="radio radio-primary shrink-0" id="team-tier-radio" />

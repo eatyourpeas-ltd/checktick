@@ -299,15 +299,37 @@ class TestAddressLookupService:
 
 @pytest.mark.django_db
 class TestAddressLookupView:
+    @pytest.fixture(autouse=True)
+    def paid_survey(self, db):
+        """A survey owned by a Pro user so the tier gate allows lookups.
+
+        The lookup endpoint is gated on the survey owner's tier (OS Places is
+        charged per call), so every view test posts the survey's slug.
+        """
+        from django.contrib.auth import get_user_model
+
+        from checktick_app.surveys.models import Survey
+
+        User = get_user_model()
+        owner = User.objects.create_user(
+            username="al-owner", email="al-owner@example.com", password="TestPass123!"
+        )
+        profile = owner.profile
+        profile.account_tier = "pro"
+        profile.save(update_fields=["account_tier"])
+        self.survey = Survey.objects.create(owner=owner, name="AL", slug="al-view")
+        return self.survey
+
+    def _post(self, client, payload):
+        payload = {"survey_slug": self.survey.slug, **payload}
+        return client.post(reverse("surveys:address_lookup"), payload)
+
     def test_find_address_returns_prefilled_widget(self, client):
         with patch("checktick_app.surveys.views.AddressLookupService.lookup") as lookup:
             lookup.return_value = AddressLookupResult(
                 postcode="SW1A 1AA", addresses=TWO_ADDRESSES_NORMALISED
             )
-            resp = client.post(
-                reverse("surveys:address_lookup"),
-                {"prefix": "q_12", "q_12_post_code": "SW1A 1AA"},
-            )
+            resp = self._post(client, {"prefix": "q_12", "q_12_post_code": "SW1A 1AA"})
         assert resp.status_code == 200
         content = resp.content.decode()
         assert 'name="q_12_address_line_1"' in content
@@ -321,10 +343,7 @@ class TestAddressLookupView:
                 postcode="SW1A 1AA",
                 addresses=TWO_ADDRESSES_NORMALISED[:1],
             )
-            resp = client.post(
-                reverse("surveys:address_lookup"),
-                {"prefix": "q_7", "q_7_post_code": "SW1A 1AA"},
-            )
+            resp = self._post(client, {"prefix": "q_7", "q_7_post_code": "SW1A 1AA"})
         content = resp.content.decode()
         assert 'value="1 High Street"' in content
         assert "Select your address" not in content
@@ -334,8 +353,8 @@ class TestAddressLookupView:
             lookup.return_value = AddressLookupResult(
                 postcode="SW1A 1AA", addresses=TWO_ADDRESSES_NORMALISED
             )
-            resp = client.post(
-                reverse("surveys:address_lookup"),
+            resp = self._post(
+                client,
                 {
                     "prefix": "q_7",
                     "q_7_post_code": "SW1A 1AA",
@@ -347,10 +366,7 @@ class TestAddressLookupView:
         assert 'value="1" selected' in content
 
     def test_empty_postcode_shows_error(self, client):
-        resp = client.post(
-            reverse("surveys:address_lookup"),
-            {"prefix": "q_7", "q_7_post_code": ""},
-        )
+        resp = self._post(client, {"prefix": "q_7", "q_7_post_code": ""})
         content = resp.content.decode()
         assert "Enter a postcode" in content
 
@@ -359,9 +375,8 @@ class TestAddressLookupView:
             lookup.return_value = AddressLookupResult(
                 postcode="SW1A 1AA", addresses=TWO_ADDRESSES_NORMALISED
             )
-            resp = client.post(
-                reverse("surveys:address_lookup"),
-                {"prefix": "../evil", "q_7_post_code": "SW1A 1AA"},
+            resp = self._post(
+                client, {"prefix": "../evil", "q_7_post_code": "SW1A 1AA"}
             )
         assert resp.status_code == 200
         content = resp.content.decode()
@@ -369,10 +384,37 @@ class TestAddressLookupView:
 
     def test_not_configured_shows_manual_entry_hint(self, client):
         with override_settings(POSTCODES_API_URL="", ADDRESS_LOOKUP_API_URL=""):
-            resp = client.post(reverse("surveys:address_lookup"), {"prefix": "q_7"})
+            resp = self._post(client, {"prefix": "q_7"})
         content = resp.content.decode()
         assert "not available" in content
         assert 'name="q_7_address_line_1"' in content
+
+    def test_free_tier_owner_falls_back_to_manual_entry(self, client):
+        """The lookup is charged (OS Places), so a free-tier owner's survey
+        never calls the API — the widget shows the manual-entry hint."""
+        self.survey.owner.profile.account_tier = "free"
+        self.survey.owner.profile.save(update_fields=["account_tier"])
+        with patch("checktick_app.surveys.views.AddressLookupService.lookup") as lookup:
+            resp = self._post(client, {"prefix": "q_7", "q_7_post_code": "SW1A 1AA"})
+        content = resp.content.decode()
+        lookup.assert_not_called()
+        assert "not included in this survey" in content
+        assert 'name="q_7_address_line_1"' in content
+
+    def test_unknown_survey_slug_fails_closed(self, client):
+        """Without an identifiable permitted survey, no lookup runs."""
+        with patch("checktick_app.surveys.views.AddressLookupService.lookup") as lookup:
+            resp = client.post(
+                reverse("surveys:address_lookup"),
+                {
+                    "prefix": "q_7",
+                    "q_7_post_code": "SW1A 1AA",
+                    "survey_slug": "does-not-exist",
+                },
+            )
+        content = resp.content.decode()
+        lookup.assert_not_called()
+        assert "not included in this survey" in content
 
 
 TWO_ADDRESSES_NORMALISED = [

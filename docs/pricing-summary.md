@@ -30,11 +30,19 @@ All prices below assume the default `VAT_RATE=0.20` (20% UK VAT) and `BASE_SEAT_
 | **Free** | £0 | £0 | Up to 3 active surveys (all encrypted), unlimited responses, no patient data templates |
 | **Pro** | £24/month | £230.40/year (£19.20/mo equiv) | Unlimited encrypted surveys, patient data collection, collaboration, email support |
 
+### One-Off Pass
+
+| Plan | Price | Duration | Key Features |
+|------|-------|----------|--------------|
+| **Project** | £49 one-off | 6 months, no auto-renewal | One premium survey with patient-data templates and all layouts, plus the standard 3 free surveys (linear only, no patient data) — 4 active surveys total. Excludes custom datasets, collaboration, and teams. One pass per account per rolling 12 months. |
+
+At the end of the 6 months, the premium survey becomes read-only (closed) with export always available. There is a 90-day grace period to renew or upgrade and restore full access; after that the account reverts to the Free tier, but survey data is retained and remains exportable — it is never deleted automatically.
+
 ---
 
 ### Team Plans
 
-Fixed-price plans for collaborative teams. Annual billing includes a 20% discount.
+Fixed-price plans for collaborative teams. Annual billing includes a 20% discount (a planned relabel of the annual discount as "2 months free" corresponds to `ANNUAL_DISCOUNT_PERCENT` moving from 20 to 16.67).
 
 | Plan | Monthly (inc VAT) | Annual (inc VAT) | Members | Surveys |
 |------|-------------------|------------------|---------|---------|

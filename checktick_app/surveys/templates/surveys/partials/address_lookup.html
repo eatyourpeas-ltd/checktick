@@ -18,6 +18,7 @@ The lookup only prefills them.
 {% endcomment %}
 <div id="al_q_{{ qid }}" data-address-lookup class="space-y-2 md:col-span-2">
   <input type="hidden" name="prefix" value="q_{{ qid }}" />
+  {% if survey_slug %}<input type="hidden" name="survey_slug" value="{{ survey_slug }}" />{% endif %}
   <label class="label"><span class="label-text">{{ label|default:"Address" }}</span></label>
   <div class="flex items-start gap-2">
     <label class="input input-bordered input-sm flex items-center gap-1.5 flex-1">
@@ -41,7 +42,7 @@ The lookup only prefills them.
     <p class="text-error text-sm" role="alert">{{ error }}</p>
   {% endif %}
   {% if not configured %}
-    <p class="text-xs opacity-60">Address lookup is not available — please enter the address manually below.</p>
+    <p class="text-xs opacity-60">{% if lookup_unavailable_reason %}{{ lookup_unavailable_reason }} {% else %}Address lookup is not available — please enter the address manually below.{% endif %}</p>
   {% endif %}
 
   {% if addresses and addresses|length > 1 %}

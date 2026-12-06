@@ -1124,6 +1124,16 @@ class Survey(models.Model):
         "(not by a user action). Re-opened on re-subscription.",
     )
 
+    # Project pass: the account's single designated premium survey. While the
+    # pass is active this survey may use patient-data templates and any
+    # layout; the owner's other surveys follow free-tier rules. See
+    # docs/account-tiers-implementation.md (Project tier).
+    is_project_premium = models.BooleanField(
+        default=False,
+        help_text="True if this is the account's designated Project pass "
+        "premium survey (one per owner).",
+    )
+
     # Retention
     retention_months = models.IntegerField(
         default=get_default_retention_months,

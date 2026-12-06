@@ -190,6 +190,17 @@ def _get_public_pricing_context() -> dict:
         key: cfg["amount"] // 100 for key, cfg in effective_tiers_annual.items()
     }
 
+    # Project pass value signpost: how much cheaper the £49 one-off pass is
+    # than 6 months of Pro at the effective (override-aware) prices, inc VAT.
+    # Computed here so it stays in sync with VAT_RATE and PricingOverrides.
+    project_saving_percent = None
+    project_amount = effective_tiers.get("project", {}).get("amount", 0)
+    pro_six_month_amount = effective_tiers.get("pro", {}).get("amount", 0) * 6
+    if project_amount > 0 and pro_six_month_amount > project_amount:
+        project_saving_percent = round(
+            (1 - project_amount / pro_six_month_amount) * 100
+        )
+
     now = timezone.now()
     promotions_qs = (
         Promotion.objects.filter(is_active=True)
@@ -284,6 +295,7 @@ def _get_public_pricing_context() -> dict:
         "promotions_by_tier": promotions_by_tier,
         "active_public_promotions": promotion_summaries,
         "homepage_promotion": homepage_promotion,
+        "project_saving_percent": project_saving_percent,
     }
 
 
@@ -1001,7 +1013,13 @@ def signup(request):
             # Handle tier-based signup flow
             # For all tiers, redirect to home since email is not confirmed yet
             # User will be redirected appropriately after confirming email
-            if selected_tier in ("pro", "team_small", "team_medium", "team_large"):
+            if selected_tier in (
+                "project",
+                "pro",
+                "team_small",
+                "team_medium",
+                "team_large",
+            ):
                 # Store tier choice for after email confirmation
                 request.session["pending_tier"] = selected_tier
                 # Store billing cycle choice (monthly/annual) for checkout after confirmation
@@ -1238,7 +1256,13 @@ def complete_signup(request):
         # the tier. Org/enterprise signups have no self-serve checkout
         # (bespoke per-seat billing is set up by the platform admin), so
         # they keep the organisation flow above.
-        if tier in ("pro", "team_small", "team_medium", "team_large"):
+        if tier in (
+            "project",
+            "pro",
+            "team_small",
+            "team_medium",
+            "team_large",
+        ):
             request.session["pending_tier"] = tier
             request.session["pending_billing_cycle"] = billing_cycle
             request.session["auto_open_checkout"] = True

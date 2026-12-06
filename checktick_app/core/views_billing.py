@@ -415,6 +415,15 @@ def start_checkout(request: HttpRequest) -> HttpResponse:
         messages.error(request, "Invalid subscription tier selected.")
         return redirect("core:pricing")
 
+    # Project pass: one pass per account per rolling 12 months.
+    if tier == "project":
+        from checktick_app.core.billing import project_pass_eligible
+
+        eligible, reason = project_pass_eligible(request.user)
+        if not eligible:
+            messages.warning(request, reason)
+            return redirect("core:pricing")
+
     # Validate billing cycle
     if billing_cycle not in ("monthly", "annual"):
         billing_cycle = "monthly"
@@ -489,6 +498,29 @@ def checkout_complete(request: HttpRequest) -> HttpResponse:
             redirect_flow_id=redirect_flow_id,
             session_token=session_token,
         )
+
+        # Project pass: create a one-off payment instead of a subscription.
+        # The pass activates when GoCardless confirms the payment via webhook
+        # (Direct Debit one-offs take several working days).
+        if tier == "project":
+            from checktick_app.core.billing import create_project_pass_payment
+
+            payment_id = create_project_pass_payment(
+                user=request.user, mandate_id=mandate_id
+            )
+            request.session.pop("checkout_session_token", None)
+            request.session.pop("checkout_tier", None)
+            logger.info(
+                f"Project pass checkout complete for {request.user.username}: "
+                f"payment={payment_id}"
+            )
+            messages.success(
+                request,
+                "Your Project pass payment has been set up. It will activate "
+                "as soon as the Direct Debit payment is confirmed (usually a "
+                "few working days) — we'll email you when it's live.",
+            )
+            return redirect("core:checkout_success")
 
         # Create the subscription
         subscription_id = create_subscription_for_user(
@@ -1014,7 +1046,9 @@ def handle_gocardless_payment_confirmed(event: dict) -> None:
     )
 
     if not subscription_id:
-        logger.info("Payment not linked to subscription, ignoring")
+        # One-off payment (Project pass): no subscription link. Resolve the
+        # user from the payment metadata written at checkout.
+        _handle_project_pass_payment_confirmed(event, payment_id)
         return
 
     # Update subscription status to active if it was past due
@@ -1063,6 +1097,86 @@ def handle_gocardless_payment_confirmed(event: dict) -> None:
 
     except UserProfile.DoesNotExist:
         logger.warning(f"No user found for subscription ID: {subscription_id}")
+
+
+def _handle_project_pass_payment_confirmed(event: dict, payment_id: str) -> None:
+    """Activate a Project pass when its one-off payment is confirmed.
+
+    The user is resolved from the payment metadata written by
+    ``billing.create_project_pass_payment``. Idempotent: the Payment row's
+    unique ``payment_id`` constraint and an already-active pass both prevent
+    double activation on webhook replays.
+    """
+    from .billing import payment_client
+    from .models import Payment
+
+    if not payment_id:
+        logger.info("One-off payment confirmed without payment id; ignoring")
+        return
+
+    try:
+        gc_payment = payment_client.get_payment(payment_id)
+    except Exception as e:
+        logger.error(f"Failed to fetch one-off payment {payment_id}: {e}")
+        return
+
+    metadata = gc_payment.get("metadata") or {}
+    if metadata.get("tier") != "project":
+        logger.info(f"One-off payment {payment_id} is not a Project pass; ignoring")
+        return
+
+    user_id = metadata.get("user_id")
+    profile = UserProfile.objects.filter(user_id=user_id).first()
+    if profile is None:
+        logger.warning(f"No profile found for Project pass user_id={user_id}")
+        return
+
+    # Idempotency: skip if this payment already produced a Payment row.
+    if Payment.objects.filter(payment_id=payment_id).exists():
+        logger.info(f"Project pass payment {payment_id} already recorded")
+        return
+
+    # Activate the pass (6 months from confirmation) and record the payment
+    # for VAT reporting. The premium survey is designated lazily when the
+    # owner first uses a premium feature on a survey.
+    profile.activate_project_pass()
+
+    from django.utils import timezone
+
+    payment = Payment.create_from_subscription(
+        user=profile.user,
+        tier="project",
+        payment_id=payment_id,
+        subscription_id="",
+        billing_period_start=timezone.now().date(),
+        billing_period_end=(
+            profile.subscription_current_period_end.date()
+            if profile.subscription_current_period_end
+            else None
+        ),
+        billing_cycle="monthly",
+        resolved_amount_ex_vat=profile.last_checkout_amount_ex_vat or None,
+        effective_tier="project",
+    )
+    payment.status = Payment.PaymentStatus.CONFIRMED
+    payment.confirmed_at = timezone.now()
+    payment.save(update_fields=["status", "confirmed_at", "updated_at"])
+
+    logger.info(
+        f"Project pass activated for {profile.user.username} "
+        f"(payment {payment_id}, invoice {payment.invoice_number})"
+    )
+
+    try:
+        from .email_utils import send_project_pass_activated_email
+
+        send_project_pass_activated_email(user=profile.user)
+    except ImportError:
+        pass
+    except Exception as e:
+        logger.error(
+            f"Failed to send Project pass activation email to {profile.user.email}: {e}"
+        )
 
 
 def handle_gocardless_payment_failed(event: dict) -> None:

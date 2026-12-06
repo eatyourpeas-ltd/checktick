@@ -12,7 +12,7 @@ priority: 100
 
 ## Overview
 
-CheckTick implements a seven-tier account system designed to work seamlessly for both self-hosted deployments and hosted SaaS offerings. The system supports individual users, collaborative teams, and organisational hierarchies.
+CheckTick implements a seven-tier account system designed to work seamlessly for both self-hosted deployments and hosted SaaS offerings. The system supports individual users, collaborative teams, and organisational hierarchies. In addition to the subscription tiers, a one-off **Project** pass can be purchased without any recurring billing.
 
 ## Account Tiers
 
@@ -35,6 +35,10 @@ Multi-team organisations with private datasets, unlimited members, and full gove
 ### 5. ENTERPRISE
 
 Self-hosted deployments with custom branding, SSO, and full control.
+
+### 6. PROJECT (one-off pass)
+
+One-off purchase (£49 inc VAT, stored as `4083` pence ex VAT in `settings.SUBSCRIPTION_TIERS["project"]` with `one_off: True` and no `billing_cycles`). Grants a single designated "premium survey" (`Survey.is_project_premium`) with patient-data templates and all layouts for 6 months (183 days), alongside the normal free allowance. No auto-renewal; one pass per account per rolling 12 months. See [Project Tier (One-off Pass)](#project-tier-one-off-pass) for the full design.
 
 ---
 
@@ -105,83 +109,126 @@ class Survey(models.Model):
 
 ## Feature Matrix
 
-| Feature | Individual (Free) | Individual Pro | Team Small | Team Medium | Team Large | Organisation | Enterprise |
-|---------|------------------|----------------|------------|-------------|------------|--------------|------------|
+| Feature | Individual (Free) | Individual Pro | Project | Team Small | Team Medium | Team Large | Organisation | Enterprise |
+|---------|------------------|----------------|---------|------------|-------------|------------|--------------|------------|
 | **Team Management** |
-| Maximum Team Members | 1 | 1 | 5 | 10 | 20 | Unlimited | Unlimited |
-| Team Membership Roles | - | - | ADMIN, CREATOR, VIEWER | ADMIN, CREATOR, VIEWER | ADMIN, CREATOR, VIEWER | - | - |
-| Organisation Membership | ❌ | ❌ | Optional parent | Optional parent | Optional parent | ✅ | ✅ |
-| Organisation Roles | - | - | - | - | - | ADMIN, CREATOR, VIEWER | ADMIN, CREATOR, VIEWER |
+| Maximum Team Members | 1 | 1 | 1 | 5 | 10 | 20 | Unlimited | Unlimited |
+| Team Membership Roles | - | - | - | ADMIN, CREATOR, VIEWER | ADMIN, CREATOR, VIEWER | ADMIN, CREATOR, VIEWER | - | - |
+| Organisation Membership | ❌ | ❌ | ❌ | Optional parent | Optional parent | Optional parent | ✅ | ✅ |
+| Organisation Roles | - | - | - | - | - | - | ADMIN, CREATOR, VIEWER | ADMIN, CREATOR, VIEWER |
 | **Survey Creation** |
-| Maximum Surveys | 3 | Unlimited | 50 | 50 | 50 | Unlimited | Unlimited |
-| Drag & Drop Builder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Outline for Surveys | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Survey Templates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Conditional Logic/Branching | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Question Groups | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Repeating Groups | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Maximum Surveys | 3 | Unlimited | 3 + 1 premium | 50 | 50 | 50 | Unlimited | Unlimited |
+| Drag & Drop Builder | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Outline for Surveys | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Survey Templates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Conditional Logic/Branching | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Question Groups | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Repeating Groups | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Survey Layouts** |
-| Linear (default) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Section menu | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Randomised (RCT) | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Guided | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Staged (longitudinal) | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Matrix (free navigation) | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Delphi (consensus rounds) | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Linear (default) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Section menu | ❌ | ✅ | ✅ (premium survey) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Randomised (RCT) | ❌ | ✅ | ✅ (premium survey) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Guided | ❌ | ✅ | ✅ (premium survey) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Staged (longitudinal) | ❌ | ✅ | ✅ (premium survey) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Matrix (free navigation) | ❌ | ✅ | ✅ (premium survey) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Delphi (consensus rounds) | ❌ | ✅ | ✅ (premium survey) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Patient Data Templates | ❌ | ✅ | ✅ (premium survey) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Address Lookup (OS Places API) | ❌ (manual entry) | ✅ | ✅ (premium survey) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **AI Features** |
-| AI Survey Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| AI-Generated Survey Translations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| AI Survey Assistant | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| AI-Generated Survey Translations | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Internationalisation** |
-| Multi-language Interface (i18n) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Survey Translation Support | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| All Supported Languages | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Multi-language Interface (i18n) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Survey Translation Support | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| All Supported Languages | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Collaboration** |
-| Survey Ownership | Single Owner | Single Owner | Team-based | Team-based | Team-based | Team-based | Team-based |
-| Add Collaborators | ❌ | ✅ (Editors only) | ✅ (Full roles) | ✅ (Full roles) | ✅ (Full roles) | ✅ (Full roles) | ✅ (Full roles) |
-| Survey Membership Roles | - | EDITOR | CREATOR, EDITOR, VIEWER | CREATOR, EDITOR, VIEWER | CREATOR, EDITOR, VIEWER | CREATOR, EDITOR, VIEWER | CREATOR, EDITOR, VIEWER |
-| Sub-organizations/Departments | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Survey Ownership | Single Owner | Single Owner | Single Owner | Team-based | Team-based | Team-based | Team-based | Team-based |
+| Add Collaborators | ❌ | ✅ (Editors only) | ❌ | ✅ (Full roles) | ✅ (Full roles) | ✅ (Full roles) | ✅ (Full roles) | ✅ (Full roles) |
+| Survey Membership Roles | - | EDITOR | - | CREATOR, EDITOR, VIEWER | CREATOR, EDITOR, VIEWER | CREATOR, EDITOR, VIEWER | CREATOR, EDITOR, VIEWER | CREATOR, EDITOR, VIEWER |
+| Sub-organizations/Departments | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | **Sharing & Publishing** |
-| Question Group Sharing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Published Question Groups | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Dataset Sharing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Published Datasets | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Import Shared Resources | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Question Group Sharing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Published Question Groups | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Dataset Sharing | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Published Datasets | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Import Shared Resources | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Security & Encryption** |
-| End-to-End Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Personal Passphrase Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Team Key Management | ❌ | ❌ | ✅ | ✅ | ✅ | - | - |
-| Organisation Key Management | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| Shamir Secret Sharing (Recovery) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Audit Logging | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Data Governance Features | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Legal Hold Support | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Data Retention Policies | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| End-to-End Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Personal Passphrase Encryption | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Team Key Management | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | - | - |
+| Organisation Key Management | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Shamir Secret Sharing (Recovery) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Audit Logging | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Data Governance Features | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Legal Hold Support | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Data Retention Policies | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Authentication** |
-| Username/Password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| SSO (Google/Azure) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| SAML/Enterprise SSO | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ (optional) |
+| Username/Password | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| SSO (Google/Azure) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| SAML/Enterprise SSO | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ (optional) |
 | **Data & Analytics** |
-| Response Collection | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited |
-| Data Export (CSV/JSON/Excel) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Advanced Analytics Dashboard | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| Organization-wide Reports | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Response Collection | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited |
+| Data Export (CSV/JSON/Excel) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Advanced Analytics Dashboard | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Organization-wide Reports | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
 | **API Access** |
-| REST API Access | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| API Rate Limits | Standard | Standard | Standard | Standard | Standard | Standard | 10x Increased |
-| API Documentation | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| REST API Access | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| API Rate Limits | Standard | Standard | Standard | Standard | Standard | Standard | Standard | 10x Increased |
+| API Documentation | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Branding & Customization** |
-| Site Theme Selection | View Only | View Only | View Only | View Only | View Only | View Only | ✅ Configure |
-| Custom Logo Upload | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| Custom Brand Name | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| White-labeling | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| Organization Themes/Colors | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| Survey-level Styling | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Site Theme Selection | View Only | View Only | View Only | View Only | View Only | View Only | View Only | ✅ Configure |
+| Custom Logo Upload | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Custom Brand Name | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| White-labeling | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Organization Themes/Colors | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Survey-level Styling | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Support** |
-| Community Support | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Email Support | Standard | Standard | Standard | Standard | Standard | Standard | Priority |
-| SLA Guarantee | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| Dedicated Onboarding | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| Training Sessions | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Community Support | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Email Support | Standard | Standard | Standard | Standard | Standard | Standard | Standard | Priority |
+| SLA Guarantee | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Dedicated Onboarding | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Training Sessions | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
+
+---
+
+## Project Tier (One-off Pass)
+
+The Project tier is sold as a **one-off payment** rather than a subscription, for users running a single study that needs advanced layouts or patient-data templates.
+
+**Pricing and settings:**
+
+- £49 inc VAT (£40.83 ex VAT), stored as `4083` pence in `settings.SUBSCRIPTION_TIERS["project"]` with `one_off: True` and no `billing_cycles` sub-dict.
+- Collected via a GoCardless one-off payment against a Direct Debit mandate set up through the existing redirect flow.
+
+**Entitlements:**
+
+- One designated "premium survey" per account (`Survey.is_project_premium`), which allows patient-data templates and all layouts (`section_menu`, `rct`, `guided`, `staged`, `matrix`, `delphi`, `diary`).
+- The normal free allowance alongside it: 3 more surveys, linear layout only, no patient data — 4 active surveys in total (`TIER_LIMITS_CONFIG["project"].max_surveys = 4`).
+- Excluded: custom datasets, collaboration (editors/viewers), teams, organisations. Basic API access is unchanged (the free tier already has it).
+
+**Premium-survey designation:**
+
+- There is no separate designation UI — the first survey on which the owner uses a premium feature (patient-data template, non-linear layout, or address lookup) is auto-designated via `_is_project_premium_survey` in `tier_limits.py`.
+- `check_patient_data_permission(user, survey)`, `check_layout_permission(user, layout, survey)` and `get_allowed_layouts(user, survey)` accept an optional survey argument; Project accounts are denied on non-premium surveys with an upgrade message.
+
+**Address lookup gating:**
+
+- Address lookup (OS Places API, charged per call) is gated to paid tiers via `check_address_lookup_permission(user, survey)`: paid tiers are always allowed, Project only on the premium survey, and the free tier is denied with a manual-entry fallback.
+- Enforced at authoring time (`_resolve_address_lookup_flag` in the professional/patient template update views) and at fill time (the `surveys:address_lookup` HTMX endpoint resolves the survey from a new `survey_slug` hidden field the widget submits; fail-closed).
+
+**Checkout and activation:**
+
+- One pass per account per rolling 12 months, enforced in `start_checkout` via `billing.project_pass_eligible` (checks confirmed `Payment` rows with `tier="project"` by invoice date within `PROJECT_PASS_REPEAT_WINDOW_DAYS`, default 365); a second project within the window is steered to annual Pro.
+- The price is collected via a GoCardless one-off payment (`PaymentClient.create_payment`) against a Direct Debit mandate set up through the existing redirect-flow checkout; `checkout_complete` branches to `billing.create_project_pass_payment`.
+- Activation is **not** at checkout — the GoCardless `payments.confirmed` webhook handler (`_handle_project_pass_payment_confirmed` in `views_billing.py`) reads the payment metadata (`tier=user_id` / `tier=project`), calls `UserProfile.activate_project_pass()` (sets `account_tier=project` and `subscription_status=active`, stores the end date in `subscription_current_period_end`, resets expiry-warning tracking, and reopens surveys auto-closed by a previous lapse), creates a confirmed `Payment` row for VAT, and sends `send_project_pass_activated_email`. Direct Debit one-offs take several working days to confirm, so the UI sets expectations accordingly.
+
+**Expiry and lapse:**
+
+- The pass runs for `PROJECT_PASS_DAYS` (default 183) days from payment confirmation. No auto-renewal.
+- Reuses the existing expiry machinery: the pass end date is stored in `UserProfile.subscription_current_period_end`, warning emails fire at 1 month/1 week/1 day from `process_expiring_subscriptions`, and expiry is handled by the `process_expired_subscriptions` cron, which downgrades to Free via `force_downgrade_tier` (always closing the premium survey first, flagged `closed_by_downgrade=True`) and sends the standard expiry email. Because a pass has no `payment_subscription_id`, the standard 7-day manual-upgrade grace period applies after the end date before the downgrade runs.
+- Buying a new pass or upgrading within **90 days** of the end restores access — auto-closed surveys reopen via the existing `UserProfile.reopen_surveys_on_upgrade` mechanism. After 90 days nothing further happens: the account stays on Free and the premium survey stays closed but readable and exportable — data is **not** deleted.
+
+> **Planned:** crediting the remaining pass value towards an annual Pro upgrade.
 
 ---
 
@@ -1148,6 +1195,10 @@ class UserProfileTestCase(TestCase):
             self.assertTrue(self.user.profile.can_customize_branding())
 ```
 
+### Project Tier Tests
+
+The one-off pass is covered end-to-end (checkout eligibility, webhook activation, premium-survey designation, layout/patient-data/address-lookup gating, and expiry/downgrade) in `checktick/tests/test_project_tier.py`.
+
 ---
 
 ## Migration Path
@@ -1295,7 +1346,7 @@ These fields are ready for webhook handlers and automated tier management when p
 
 This implementation provides:
 
-✅ **Flexible tier system** (FREE, PRO, ORGANIZATION, ENTERPRISE)
+✅ **Flexible tier system** (FREE, PRO, PROJECT one-off pass, ORGANIZATION, ENTERPRISE)
 ✅ **Self-hosted support** with full Enterprise features
 ✅ **Generic payment integration** (Ryft or others)
 ✅ **UI-based branding configuration** (no .env editing)

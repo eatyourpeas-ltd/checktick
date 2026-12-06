@@ -12,6 +12,7 @@ Only ENVIRONMENT=production uses the live GoCardless API; development and
 staging both use the sandbox (see settings.py PAYMENT_ENVIRONMENT).
 """
 
+from datetime import timedelta
 import logging
 from typing import Optional
 
@@ -19,7 +20,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 import requests
 
-from checktick_app.core.models import PricingOverride
+from checktick_app.core.models import PricingOverride, UserProfile
 from checktick_app.core.services.promotion_resolver import (
     resolve_effective_pricing_for_team,
     resolve_effective_pricing_for_user,
@@ -279,6 +280,57 @@ class PaymentClient:
         logger.info(f"Cancelling mandate ({self.environment}): {mandate_id}")
         response = self._make_request("POST", f"/mandates/{mandate_id}/actions/cancel")
         return response.get("mandates", {})
+
+    # =========================================================================
+    # One-off Payment Methods
+    # =========================================================================
+
+    def create_payment(
+        self,
+        mandate_id: str,
+        amount: int,
+        currency: str = "GBP",
+        description: Optional[str] = None,
+        metadata: Optional[dict] = None,
+    ) -> dict:
+        """Create a single one-off payment against a mandate.
+
+        Used for the Project pass (£49 one-off). Unlike subscriptions there
+        is no interval; GoCardless collects the amount once. Confirmation
+        arrives asynchronously via the ``payments.confirmed`` webhook.
+
+        Args:
+            mandate_id: GoCardless mandate ID
+            amount: Amount in minor units (e.g., 4900 for £49.00)
+            currency: Currency code (default: GBP)
+            description: Description shown to the customer
+            metadata: Custom metadata stored with the payment. Must include
+                ``tier`` and ``user_id`` so the webhook can activate the pass.
+
+        Returns:
+            Payment data
+
+        Reference: https://developer.gocardless.com/api-reference/#payments-create-a-payment
+        """
+        payment_data = {
+            "amount": str(amount),
+            "currency": currency,
+            "links": {"mandate": mandate_id},
+        }
+        if description:
+            payment_data["description"] = description
+        if metadata:
+            payment_data["metadata"] = metadata
+
+        logger.info("Creating one-off payment (%s)", self.environment)
+        response = self._make_request(
+            "POST", "/payments", data={"payments": payment_data}
+        )
+        payment = response.get("payments", {})
+        logger.info(
+            f"One-off payment created ({self.environment}): {payment.get('id')}"
+        )
+        return payment
 
     # =========================================================================
     # Subscription Methods
@@ -734,3 +786,98 @@ def create_subscription_for_user(
     )
 
     return subscription_id
+
+
+def create_project_pass_payment(user, mandate_id: str) -> str:
+    """Create the one-off GoCardless payment for a Project pass.
+
+    The pass is NOT activated here — Direct Debit payments take several
+    working days to confirm. Activation happens in the
+    ``payments.confirmed`` webhook handler (see
+    ``views_billing.handle_gocardless_payment_confirmed``), which reads the
+    payment metadata written here.
+
+    Args:
+        user: Django User instance
+        mandate_id: GoCardless mandate ID (set up via the redirect flow)
+
+    Returns:
+        Payment ID
+
+    Raises:
+        PaymentAPIError: If payment creation fails
+        ValueError: If the project tier is not configured
+    """
+    tier_config = PricingOverride.get_effective_tiers().get("project")
+    if not tier_config:
+        raise ValueError("Project tier is not configured")
+
+    amount = int(tier_config.get("amount_ex_vat", 0))
+    if amount <= 0:
+        raise ValueError("Project tier has no price configured")
+
+    payment = payment_client.create_payment(
+        mandate_id=mandate_id,
+        amount=amount,
+        currency=tier_config.get("currency", "GBP"),
+        description="CheckTick Project pass (6 months)",
+        metadata={
+            "user_id": str(user.id),
+            "username": user.username,
+            "tier": "project",
+        },
+    )
+
+    payment_id = payment.get("id", "")
+
+    # Cache the checkout on the profile so the webhook can record an accurate
+    # Payment row (mirrors create_subscription_for_user). The account tier is
+    # only changed on payment confirmation.
+    profile = user.profile
+    profile.last_checkout_amount_ex_vat = amount
+    profile.last_checkout_effective_tier = "project"
+    profile.last_checkout_billing_cycle = "monthly"  # closest cached value
+    profile.subscription_status = UserProfile.SubscriptionStatus.INCOMPLETE
+    profile.save(
+        update_fields=[
+            "last_checkout_amount_ex_vat",
+            "last_checkout_effective_tier",
+            "last_checkout_billing_cycle",
+            "subscription_status",
+            "updated_at",
+        ]
+    )
+
+    logger.info(
+        f"Created Project pass one-off payment for {user.username}: {payment_id}"
+    )
+    return payment_id
+
+
+def project_pass_eligible(user) -> tuple[bool, str]:
+    """Check the one-pass-per-account-per-rolling-12-months rule.
+
+    A second pass within the window is not sold; the buyer is steered to
+    annual Pro instead.
+    """
+    from django.utils import timezone
+
+    from .models import Payment
+
+    window_start = timezone.now() - timedelta(
+        days=int(getattr(settings, "PROJECT_PASS_REPEAT_WINDOW_DAYS", 365))
+    )
+    # Filter on invoice_date (created_at is auto_now_add and cannot be
+    # backdated); the invoice date is when the previous pass was purchased.
+    recent = Payment.objects.filter(
+        user=user,
+        tier="project",
+        status=Payment.PaymentStatus.CONFIRMED,
+        invoice_date__gte=window_start.date(),
+    ).exists()
+    if recent:
+        return False, (
+            "You already bought a Project pass in the last 12 months. "
+            "For a second project, Individual Pro (annual) may be better value."
+        )
+    return True, ""

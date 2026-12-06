@@ -295,3 +295,6 @@ k8s/scratch-*
 # one land in a commit.
 kubeconfig.yaml
 .venv-vault/
+
+# key docs
+docs/checktick-costs-and-pricing-2026-12-06.md

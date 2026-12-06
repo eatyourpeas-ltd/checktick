@@ -271,7 +271,22 @@ BILLING_CYCLES_DEFAULT = {
         "discount_percent": ANNUAL_DISCOUNT_PERCENT,
     },
 }
+# Project pass: one-off £49 inc VAT (£40.83 ex VAT, stored as 4083p so that
+# compute_inc_vat rounds back to exactly £49.00 at VAT_RATE=0.20). Not a
+# subscription — collected as a single GoCardless payment against a mandate.
+PROJECT_PASS_DAYS = int(os.environ.get("PROJECT_PASS_DAYS", "183"))  # ~6 months
+PROJECT_PASS_REPEAT_WINDOW_DAYS = int(
+    os.environ.get("PROJECT_PASS_REPEAT_WINDOW_DAYS", "365")
+)
 SUBSCRIPTION_TIERS = {
+    "project": {
+        "name": "Project",
+        "seats": 1,
+        "amount_ex_vat": 4083,  # £49.00 inc VAT one-off at VAT_RATE=0.20
+        "currency": "GBP",
+        "one_off": True,  # single payment, no billing_cycles
+        "description": "One premium survey with patient data and all layouts for 6 months",
+    },
     "pro": {
         "name": "Pro",
         "seats": 1,

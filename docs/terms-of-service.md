@@ -23,7 +23,7 @@ If you are using the Service on behalf of an organisation, you represent that yo
 
 ## 2. Account Types and Tiers
 
-CheckTick offers four account tiers:
+CheckTick offers five account tiers:
 
 ### 2.1 FREE Tier
 
@@ -56,6 +56,15 @@ CheckTick offers four account tiers:
 * SSO/OIDC authentication
 * Dedicated support
 * Custom contract required
+
+### 2.5 PROJECT Tier
+
+* One premium survey with patient-data templates and all layouts
+* Also includes the standard 3 free surveys (linear layout only, no patient data) — 4 active surveys total
+* Excludes custom datasets, collaboration, and teams
+* One-off payment for a 6-month term (no auto-renewal)
+* One pass per account per rolling 12 months
+* See section 4.5 for purchase and expiry terms
 
 Tier features and limits may be adjusted with reasonable notice to users.
 
@@ -94,7 +103,7 @@ We reserve the right to suspend or terminate your account if:
 ### 4.1 Billing
 
 * Subscriptions are billed monthly or annually in advance
-* Prices are stated in GBP (£) and exclude applicable taxes
+* For self-serve tiers, prices displayed at checkout are VAT-inclusive (UK VAT is included in the displayed price, consistent with our Refund Policy). Our VAT registration number appears on invoices.
 * Payment processing is handled by our secure payment provider
 * You authorize our payment provider to charge your chosen payment method
 * All fees are non-refundable except as stated in our Refund Policy
@@ -118,6 +127,18 @@ We reserve the right to suspend or terminate your account if:
 * If payment fails, we will attempt to collect payment again
 * Your access to paid features may be suspended during payment failures
 * Your account may be downgraded to FREE tier if payment issues persist
+
+### 4.5 Project Pass (One-Off Purchase)
+
+The PROJECT tier is a one-off purchase rather than a subscription:
+
+* A single payment of the displayed (VAT-inclusive) price is collected by Direct Debit
+* There is **no auto-renewal**; the pass is not billed again automatically
+* The pass is limited to one per account per rolling 12 months
+* Access to premium features ends 6 months after payment
+* For 90 days after access ends, the premium survey is read-only (closed) and export remains available, giving you a grace period to renew or upgrade and restore full access
+* After the 90-day grace period, the account reverts to FREE tier; survey data is retained in read-only form and remains exportable — it is not deleted
+* All fees are non-refundable except as stated in our Refund Policy, including the 14-day consumer right to cancel that applies to initial purchases
 
 ## 5. Use of the Service
 
