@@ -6,7 +6,7 @@ priority: 2
 
 # Privacy Notice
 
-**Last Updated: September 2026**
+**Last Updated: 6 December 2026**
 
 This Privacy Notice explains how Eatyourpeas Ltd ("we", "us", or "our"), trading as CheckTick, collects, uses, stores, and protects your personal information when you use our survey platform and services.
 
@@ -46,6 +46,8 @@ For survey data you collect, **you are the data controller** and Eatyourpeas Ltd
 * Survey questions and configuration
 * Survey responses (encrypted)
 * Respondent data as defined by the controller
+
+Some paid plans, including paid single-survey passes such as the Project tier, allow the collection of patient data (special category data) on the paid survey. Where this is the case, the survey creator acts as the data controller for that patient data (see §1.2) and must have an appropriate lawful basis, consent, and approvals in place (see §10 and our Terms of Service). We process these responses only on the creator's instructions, with the same encryption and security protections described in §5.
 
 ### 2.3 Usage Data
 
@@ -144,6 +146,8 @@ This ensures no single system can decrypt data independently.
 * Active accounts: retained while in use
 * Deleted data: removed within 30 days
 * Backups: retained up to 90 days
+
+For accounts with a paid single-survey pass (e.g. the Project tier) that has lapsed — including after the 90-day grace period to renew or upgrade — the account reverts to the free tier but survey data, including patient data collected under the pass, is retained in read-only form. It remains exportable by the account holder until they delete it or close their account, at which point the retention rules above apply. It is not deleted automatically when a pass lapses.
 
 ---
 
@@ -261,4 +265,4 @@ We will notify users of material changes.
 
 ---
 
-**Last Updated: 31 May 2026**
+**Last Updated: 6 December 2026**

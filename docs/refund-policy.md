@@ -213,7 +213,7 @@ When you upgrade from one tier to another:
 * The upgrade takes effect immediately
 * You are charged the difference for the remainder of the current billing period
 * Your next billing date remains the same
-* Example: Upgrading from PRO (£5/month) to Team Small (£25/month) on day 15 of 30 costs approximately £10
+* Example: Upgrading from PRO (£12/month) to Team Small (£75/month) on day 15 of 30 costs approximately £31.50
 
 ### 6.2 Downgrading
 
@@ -307,8 +307,8 @@ Changes do not apply retroactively to refund requests made before the change.
 For refund requests or questions about this policy:
 
 * **Email:** [support@checktick.uk](mailto:support@checktick.uk)
-* **GitHub Issues:** [https://github.com/eatyourpeas/checktick/issues](https://github.com/eatyourpeas/checktick/issues)
-* **Documentation:** [https://checktick.com/docs/](https://checktick.com/docs/)
+* **GitHub Issues:** [https://github.com/eatyourpeas-ltd/checktick/issues](https://github.com/eatyourpeas-ltd/checktick/issues)
+* **Documentation:** [https://checktick.uk/docs/](https://checktick.uk/docs/)
 
 ## 14. Dispute Resolution
 

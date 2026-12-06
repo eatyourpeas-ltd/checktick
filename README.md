@@ -7,19 +7,19 @@
 </p>
 
 <p align="center">
- <a href="https://github.com/eatyourpeas/checktick/releases">
-  <img alt="Version" src="https://img.shields.io/badge/version-0.33.3-5fcfdd?style=flat-square">
+ <a href="https://github.com/eatyourpeas-ltd/checktick/releases">
+  <img alt="Version" src="https://img.shields.io/badge/version-0.34.0-5fcfdd?style=flat-square">
  </a>
- <a href="https://github.com/eatyourpeas/checktick/blob/main/LICENSE">
+ <a href="https://github.com/eatyourpeas-ltd/checktick/blob/main/LICENSE">
   <img alt="GitHub License" src="https://img.shields.io/github/license/eatyourpeas/checktick?style=flat-square&color=5fcfdd">
  </a>
  <a href="https://www.openapis.org/">
   <img alt="OpenAPI" src="https://img.shields.io/badge/OpenAPI-3.0-5fcfdd?style=flat-square&logo=openapiinitiative&logoColor=white">
  </a>
- <a href="https://github.com/eatyourpeas/checktick/issues">
+ <a href="https://github.com/eatyourpeas-ltd/checktick/issues">
   <img alt="GitHub Issues" src="https://img.shields.io/github/issues/eatyourpeas/checktick?style=flat-square&color=5fcfdd">
  </a>
- <a href="https://github.com/eatyourpeas/checktick/pkgs/container/checktick">
+ <a href="https://github.com/eatyourpeas-ltd/checktick/pkgs/container/checktick">
   <img alt="Docker Image" src="https://img.shields.io/badge/docker-ghcr.io-5fcfdd?style=flat-square&logo=docker&logoColor=white">
  </a>
  <a href="https://app.statuscake.com/UptimeStatus.php?tid=7928755">
@@ -81,8 +81,8 @@ For release, container tags, and publish trigger rules, see [docs/versioning-and
 
 ### Community & Support
 
-- **[Discussions](https://github.com/eatyourpeas/checktick/discussions)** - For questions, ideas, and community support
-- **[Issues](https://github.com/eatyourpeas/checktick/issues)** - For bug reports and specific feature requests
+- **[Discussions](https://github.com/eatyourpeas-ltd/checktick/discussions)** - For questions, ideas, and community support
+- **[Issues](https://github.com/eatyourpeas-ltd/checktick/issues)** - For bug reports and specific feature requests
 - **[Documentation](https://checktick.uk/docs/)** - Complete guides and API documentation
 
 ### When to use what?

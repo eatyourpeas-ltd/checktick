@@ -129,7 +129,7 @@ The Question Bank is curated. If you would like an instrument available to all C
 
 **Who can submit:** anyone — but global publication is only possible where copyright already permits it (the instrument is openly licensed or out of copyright), or where you are the rights holder and happy to share it without restriction. Third-party instruments without permission are rejected at review.
 
-**How to submit (primary — email):** send the instrument to [hello@checktick.com](mailto:hello@checktick.com?subject=Question%20Bank%20instrument%20submission) with the subject "Question Bank instrument submission". Attach the instrument as a markdown file using the [library front-matter format](/docs/question-group-templates-index/#template-file-format) (title, description, tags, and attribution including authors, citation, DOI/PMID and licence) plus a one-line rights declaration:
+**How to submit (primary — email):** send the instrument to [hello@checktick.uk](mailto:hello@checktick.uk?subject=Question%20Bank%20instrument%20submission) with the subject "Question Bank instrument submission". Attach the instrument as a markdown file using the [library front-matter format](/docs/question-group-templates-index/#template-file-format) (title, description, tags, and attribution including authors, citation, DOI/PMID and licence) plus a one-line rights declaration:
 
 > "I confirm I hold the rights to share this instrument, it is already openly licensed or out of copyright, and I am happy for CheckTick to publish it in the Question Bank without restriction."
 

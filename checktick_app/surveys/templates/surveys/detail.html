@@ -897,7 +897,7 @@
               {% endif %}
             </div>
             {% if q.options.address_lookup %}
-              {% include "surveys/partials/address_lookup.html" with qid=q.id configured=address_lookup_configured %}
+              {% include "surveys/partials/address_lookup.html" with qid=q.id configured=address_lookup_configured survey_slug=survey.slug %}
             {% endif %}
           </div>
         {% elif q.type == 'template_professional' %}
@@ -934,7 +934,7 @@
             {% endfor %}
           </div>
           {% if q.options.address_lookup %}
-            {% include "surveys/partials/address_lookup.html" with qid=q.id configured=address_lookup_configured %}
+            {% include "surveys/partials/address_lookup.html" with qid=q.id configured=address_lookup_configured survey_slug=survey.slug %}
           {% endif %}
         {% elif q.type == 'image' %}
           {# Image choice question - display clickable image cards #}

@@ -35,7 +35,7 @@ CheckTick follows a documented Secure Software Development Lifecycle (SSDLC) ali
 - Secure Software Development Lifecycle (SSDLC) Policy: [checktick.uk/compliance/ssdlc-policy/](https://checktick.uk/compliance/ssdlc-policy/)
 - Secure Development and Patching Policy: [checktick.uk/compliance/secure-development_and-patching-policy/](https://checktick.uk/compliance/secure-development_and-patching-policy/)
 - SSCoP Assessment: [checktick.uk/compliance/software-security-assessment/](https://checktick.uk/compliance/software-security-assessment/)
-- GitHub repository pull request history (branch protection rules enforcing mandatory CTO review on every merge): [github.com/eatyourpeas/checktick](https://github.com/eatyourpeas/checktick)
+- GitHub repository pull request history (branch protection rules enforcing mandatory CTO review on every merge): [github.com/eatyourpeas-ltd/checktick](https://github.com/eatyourpeas-ltd/checktick)
 
 **Arguments:** The SSDLC Policy is the primary documented framework. As a two-person organisation, the framework simultaneously serves as process documentation and developer reference material. Its public availability on the compliance site provides transparency to all users (especially NHS organisations and health care professionals). The SSCoP Assessment cross-references the framework against the Code of Practice principles, providing a second layer of documentation.
 
@@ -66,7 +66,7 @@ CheckTick follows a documented Secure Software Development Lifecycle (SSDLC) ali
 
 **Evidence:**
 
-- GitHub repository (private, branch-protected): [github.com/eatyourpeas/checktick](https://github.com/eatyourpeas/checktick)
+- GitHub repository (private, branch-protected): [github.com/eatyourpeas-ltd/checktick](https://github.com/eatyourpeas-ltd/checktick)
 - Infrastructure Technical Change Log: [checktick.uk/compliance/infrastructure-technical-change-log/](https://checktick.uk/compliance/infrastructure-technical-change-log/)
 - Change Management Policy: [checktick.uk/compliance/change-management-policy/](https://checktick.uk/compliance/change-management-policy/)
 - poetry.lock (pinned dependency manifest in version control)

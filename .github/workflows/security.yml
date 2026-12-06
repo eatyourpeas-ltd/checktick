@@ -28,7 +28,7 @@ jobs:
 
       - name: Install Poetry and export plugin
         run: |
-          pip install poetry==2.2.1
+          pip install poetry==2.5.2
           poetry self add poetry-plugin-export
 
       - name: Install dependencies and run pip-audit

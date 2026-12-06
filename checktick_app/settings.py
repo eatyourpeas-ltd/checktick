@@ -233,18 +233,19 @@ COMPANY_NAME = os.environ.get("COMPANY_NAME", "CheckTick Ltd")
 COMPANY_ADDRESS = os.environ.get("COMPANY_ADDRESS", "123 Business Street, London, UK")
 COMPANY_REGISTRATION_NUMBER = os.environ.get("COMPANY_REGISTRATION_NUMBER", "12345678")
 
-# Base per-seat price (ex VAT), in pence. Used as the building block for all
-# fixed-seat tiers and as the default for organisation per-seat billing.
-# Override via the BASE_SEAT_PRICE_EX_VAT environment variable (in pounds, e.g. "20").
+# Base per-seat price (ex VAT), in pence. Drives the Pro monthly price and
+# the Organisation per-seat list default. Team tier prices are explicit (see
+# SUBSCRIPTION_TIERS) — they are not multiples of the base seat price.
+# Override via the BASE_SEAT_PRICE_EX_VAT environment variable (in pounds, e.g. "10").
 BASE_SEAT_PRICE_EX_VAT = int(
-    float(os.environ.get("BASE_SEAT_PRICE_EX_VAT", "20.0")) * 100
-)  # 2000 pence = £20.00 ex VAT per seat
+    float(os.environ.get("BASE_SEAT_PRICE_EX_VAT", "10.0")) * 100
+)  # 1000 pence = £10.00 ex VAT per seat → £12.00 inc VAT at 20%
 
 # Annual billing discount, applied to (monthly price × 12).
-# Default 20% — effectively ~2.4 months free. Override via the
-# ANNUAL_DISCOUNT_PERCENT environment variable (as a percentage, e.g. "20").
+# Default 16.6667% — "2 months free" (annual = 10 × monthly). Override via
+# the ANNUAL_DISCOUNT_PERCENT environment variable (as a percentage).
 # Values <= 1 are treated as fractions (e.g. 0.20 = 20%) for convenience.
-_raw_annual_discount = float(os.environ.get("ANNUAL_DISCOUNT_PERCENT", "20"))
+_raw_annual_discount = float(os.environ.get("ANNUAL_DISCOUNT_PERCENT", "16.6667"))
 ANNUAL_DISCOUNT_PERCENT = (
     _raw_annual_discount * 100 if _raw_annual_discount <= 1 else _raw_annual_discount
 )
@@ -258,11 +259,11 @@ ANNUAL_DISCOUNT_PERCENT = (
 # (see `get_tier_amounts()` / `get_effective_tiers()`). This keeps VAT
 # calculations driven by the VAT_RATE environment variable as required.
 #
-# Base price: £20 per seat (ex VAT) → £24 per seat (inc VAT at 20%).
+# Base price: £10 per seat (ex VAT) → £12 per seat (inc VAT at 20%).
 # Each fixed-price tier defines a `billing_cycles` sub-dict with `monthly` and
 # `annual` entries. The annual cycle applies ANNUAL_DISCOUNT_PERCENT to the
-# monthly price × 12. Organisation and Enterprise are bespoke and don't
-# define billing_cycles.
+# monthly price × 12 (default 16.6667% = "2 months free"). Organisation and
+# Enterprise are bespoke and don't define billing_cycles.
 BILLING_CYCLES_DEFAULT = {
     "monthly": {"interval_unit": "monthly", "interval": 1, "discount_percent": 0},
     "annual": {
@@ -271,11 +272,26 @@ BILLING_CYCLES_DEFAULT = {
         "discount_percent": ANNUAL_DISCOUNT_PERCENT,
     },
 }
+# Project pass: one-off £49 inc VAT (£40.83 ex VAT, stored as 4083p so that
+# compute_inc_vat rounds back to exactly £49.00 at VAT_RATE=0.20). Not a
+# subscription — collected as a single GoCardless payment against a mandate.
+PROJECT_PASS_DAYS = int(os.environ.get("PROJECT_PASS_DAYS", "183"))  # ~6 months
+PROJECT_PASS_REPEAT_WINDOW_DAYS = int(
+    os.environ.get("PROJECT_PASS_REPEAT_WINDOW_DAYS", "365")
+)
 SUBSCRIPTION_TIERS = {
+    "project": {
+        "name": "Project",
+        "seats": 1,
+        "amount_ex_vat": 4083,  # £49.00 inc VAT one-off at VAT_RATE=0.20
+        "currency": "GBP",
+        "one_off": True,  # single payment, no billing_cycles
+        "description": "One premium survey with patient data and all layouts for 6 months",
+    },
     "pro": {
         "name": "Pro",
         "seats": 1,
-        "amount_ex_vat": BASE_SEAT_PRICE_EX_VAT,  # £20.00/month ex VAT per seat
+        "amount_ex_vat": BASE_SEAT_PRICE_EX_VAT,  # £10.00/month ex VAT → £12 inc VAT
         "currency": "GBP",
         "interval_unit": "monthly",
         "interval": 1,
@@ -285,7 +301,9 @@ SUBSCRIPTION_TIERS = {
     "team_small": {
         "name": "Team (Small)",
         "seats": 5,
-        "amount_ex_vat": BASE_SEAT_PRICE_EX_VAT * 5,  # £100.00/month ex VAT - 5 seats
+        # £62.50/month ex VAT → £75 inc VAT. Explicit amount: not a multiple
+        # of the base seat price (see docs/checktick-costs-and-pricing doc).
+        "amount_ex_vat": 6250,
         "currency": "GBP",
         "interval_unit": "monthly",
         "interval": 1,
@@ -296,7 +314,7 @@ SUBSCRIPTION_TIERS = {
     "team_medium": {
         "name": "Team (Medium)",
         "seats": 15,
-        "amount_ex_vat": BASE_SEAT_PRICE_EX_VAT * 15,  # £300.00/month ex VAT - 15 seats
+        "amount_ex_vat": 15000,  # £150.00/month ex VAT → £180 inc VAT
         "currency": "GBP",
         "interval_unit": "monthly",
         "interval": 1,
@@ -307,8 +325,7 @@ SUBSCRIPTION_TIERS = {
     "team_large": {
         "name": "Team (Large)",
         "seats": 50,
-        "amount_ex_vat": BASE_SEAT_PRICE_EX_VAT
-        * 50,  # £1000.00/month ex VAT - 50 seats
+        "amount_ex_vat": 37500,  # £375.00/month ex VAT → £450 inc VAT
         "currency": "GBP",
         "interval_unit": "monthly",
         "interval": 1,

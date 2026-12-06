@@ -34,7 +34,7 @@
             <button type="button" class="btn join-item btn-sm btn-primary" id="billing-toggle-monthly">{% trans "Monthly" %}</button>
             <button type="button" class="btn join-item btn-sm btn-outline" id="billing-toggle-annual">
               {% trans "Annual" %}
-              <span class="badge badge-success badge-xs ml-1">{% blocktrans with discount=annual_discount_percent %}Save {{ discount }}%{% endblocktrans %}</span>
+              <span class="badge badge-success badge-xs ml-1">{% trans "2 months free" %}</span>
             </button>
           </div>
         </div>
@@ -43,7 +43,7 @@
 
     <!-- Pricing Cards -->
     <div
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-12"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12"
     >
         <!-- Individual Free (3 Surveys) -->
         <div class="card bg-base-100 shadow-xl border border-base-300">
@@ -294,6 +294,80 @@
                     <a href="/signup/" class="btn btn-outline btn-block"
                         >{% trans "Get Started" %}</a
                     >
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Pass (one-off) -->
+        <div class="card bg-base-100 shadow-xl border-2 border-secondary relative">
+            <div class="card-body">
+                <div
+                    class="badge badge-secondary absolute -top-3 left-1/2 -translate-x-1/2"
+                >
+                    {% trans "Popular" %}
+                </div>
+                <h2 class="card-title text-2xl mb-2">{% trans "Project" %}</h2>
+                <div class="mb-4">
+                    <span class="text-3xl font-bold">{{ tier_display.project }}</span>
+                    <p class="text-sm text-base-content">{% trans "one-off for 6 months" %}</p>
+                    <p class="text-xs text-base-content">{% trans "inc. VAT · no auto-renewal" %}</p>
+                    {% if project_saving_percent %}
+                    <p class="mt-1"><span class="badge badge-success badge-sm">{% blocktrans with saving=project_saving_percent %}{{ saving }}% cheaper than 6 months of Pro{% endblocktrans %}</span></p>
+                    {% endif %}
+                </div>
+
+                <div class="divider"></div>
+
+                <ul class="space-y-3 grow">
+                    <li class="flex items-start gap-2">
+                        <svg class="w-5 h-5 text-success shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span class="font-semibold">{% trans "1 premium survey with patient data templates and all layouts" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <svg class="w-5 h-5 text-success shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span>{% trans "Plus your 3 free surveys (linear, no patient data)" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <svg class="w-5 h-5 text-success shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span>{% trans "Data export always available" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <svg class="w-5 h-5 text-base-content/30 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        <span class="text-base-content">{% trans "No custom datasets or collaboration" %}</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <svg class="w-5 h-5 text-base-content/30 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        <span class="text-base-content">{% trans "One pass per account per 12 months" %}</span>
+                    </li>
+                </ul>
+
+                <div class="card-actions mt-6">
+                    {% if user.is_authenticated and not self_hosted %}
+                        {% if user.profile.account_tier == 'project' %}
+                        <div class="badge badge-success w-full p-4">{% trans "Current Plan" %}</div>
+                        {% elif user.profile.account_tier == 'free' %}
+                        <form method="post" action="{% url 'core:start_checkout' %}" id="project-checkout-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="tier" value="project" />
+                            <input type="hidden" name="billing_cycle" value="monthly" />
+                            <button type="submit" class="btn btn-secondary btn-block">{% trans "Buy Project Pass" %}</button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'core:subscription_portal' %}" class="btn btn-outline btn-block">{% trans "Manage Subscription" %}</a>
+                        {% endif %}
+                    {% elif not user.is_authenticated %}
+                    <a href="/signup/" class="btn btn-secondary btn-block">{% trans "Get Started" %}</a>
                     {% endif %}
                 </div>
             </div>
@@ -942,7 +1016,7 @@
 
                 <div class="card-actions mt-6">
                     <a
-                        href="mailto:hello@checktick.com?subject=Organisation%20Plan%20Enquiry"
+                        href="mailto:hello@checktick.uk?subject=Organisation%20Plan%20Enquiry"
                         class="btn btn-secondary btn-block"
                     >
                         <svg
@@ -1084,7 +1158,7 @@
 
                 <div class="card-actions mt-6">
                     <a
-                        href="mailto:hello@checktick.com?subject=Enterprise%20Plan%20Enquiry"
+                        href="mailto:hello@checktick.uk?subject=Enterprise%20Plan%20Enquiry"
                         class="btn btn-secondary btn-block"
                     >
                         <svg
@@ -1609,6 +1683,11 @@
                     if (proForms.length > 0) {
                         formToSubmit = proForms[0].closest("form");
                     }
+                } else if (pendingTier === "project") {
+                    // Project pass one-off checkout form
+                    formToSubmit = document.getElementById(
+                        "project-checkout-form",
+                    );
                 } else if (pendingTier.startsWith("team_")) {
                     // Set the team selector to the correct tier and submit
                     const teamForm =

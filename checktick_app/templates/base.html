@@ -291,11 +291,11 @@
             <a href="https://www.odsdatasearchandexport.nhs.uk/?search=generalorg&query=EATYOURPEAS" target="_blank" rel="noopener" class="link link-hover">{% trans "ODS Code P6U6C" %}</a>
           </span>
           <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            <a class="btn btn-ghost btn-sm text-base-100" href="https://github.com/eatyourpeas/checktick/tree/main/checktick_app" target="_blank" rel="noopener">
+            <a class="btn btn-ghost btn-sm text-base-100" href="https://github.com/eatyourpeas-ltd/checktick/tree/main/checktick_app" target="_blank" rel="noopener">
               {% include "components/icons/github.html" with classes="w-4 h-4" %}
               <span>GitHub</span>
             </a>
-            <a href="https://github.com/eatyourpeas/checktick/issues" target="_blank" rel="noopener" class="link link-hover inline-flex min-h-8 items-center">{% trans "Issues" %}</a>
+            <a href="https://github.com/eatyourpeas-ltd/checktick/issues" target="_blank" rel="noopener" class="link link-hover inline-flex min-h-8 items-center">{% trans "Issues" %}</a>
             <a href="https://github.com/eatyourpeas?tab=packages&repo_name=checktick" target="_blank" rel="noopener" class="link link-hover inline-flex min-h-8 items-center">{% trans "Releases" %}</a>
             <a href="{% url 'core:docs_page' slug='contributing' %}" class="link link-hover inline-flex min-h-8 items-center">{% trans "Contributing" %}</a>
             {% if not self_hosted %}
@@ -310,10 +310,10 @@
               <span>{{ build.commit_date }}</span>
             {% endif %}
             {% if build.branch %}
-              <a class="link link-hover" href="https://github.com/eatyourpeas/checktick/tree/{{ build.branch }}" target="_blank" rel="noopener">{% trans "Branch" %}: {{ build.branch }}</a>
+              <a class="link link-hover" href="https://github.com/eatyourpeas-ltd/checktick/tree/{{ build.branch }}" target="_blank" rel="noopener">{% trans "Branch" %}: {{ build.branch }}</a>
             {% endif %}
             {% if build.commit %}
-              <a class="link link-hover" href="https://github.com/eatyourpeas/checktick/commit/{{ build.commit }}" target="_blank" rel="noopener">{% trans "Commit" %}: {{ build.commit|slice:":7" }}</a>
+              <a class="link link-hover" href="https://github.com/eatyourpeas-ltd/checktick/commit/{{ build.commit }}" target="_blank" rel="noopener">{% trans "Commit" %}: {{ build.commit|slice:":7" }}</a>
             {% endif %}
           </div>
         </div>

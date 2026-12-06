@@ -20,21 +20,21 @@ class TestPublicPricingContext:
         """Context includes tier_display for monthly prices."""
         ctx = _get_public_pricing_context()
         assert "tier_display" in ctx
-        # Pro monthly: £24 inc VAT at 20%
+        # Pro monthly: £12 inc VAT at 20%
         if float(settings.VAT_RATE) == 0.20:
-            assert ctx["tier_display"]["pro"] == "£24"
+            assert ctx["tier_display"]["pro"] == "£12"
 
     @pytest.mark.django_db
     def test_context_includes_annual_tier_display(self):
         """Context includes annual tier_display with discounted prices."""
         ctx = _get_public_pricing_context()
         assert "tier_display_annual" in ctx
-        # Pro annual: £20 × 12 × 0.80 = £192 ex VAT, £230.40 inc VAT at 20%
+        # Pro annual: £10 × 12 × (1 - 16.6667%) = £100 ex VAT, £120 inc VAT at 20%
         if (
             float(settings.VAT_RATE) == 0.20
-            and float(settings.ANNUAL_DISCOUNT_PERCENT) == 20
+            and float(settings.ANNUAL_DISCOUNT_PERCENT) == 16.6667
         ):
-            assert ctx["tier_display_annual"]["pro"] == "£230.40"
+            assert ctx["tier_display_annual"]["pro"] == "£120"
 
     @pytest.mark.django_db
     def test_context_includes_annual_tier_pounds(self):
@@ -43,11 +43,11 @@ class TestPublicPricingContext:
         assert "tier_pounds_annual" in ctx
         if (
             float(settings.VAT_RATE) == 0.20
-            and float(settings.ANNUAL_DISCOUNT_PERCENT) == 20
+            and float(settings.ANNUAL_DISCOUNT_PERCENT) == 16.6667
         ):
             assert (
-                ctx["tier_pounds_annual"]["pro"] == 230
-            )  # £230.40 → 230 (int division)
+                ctx["tier_pounds_annual"]["pro"] == 120
+            )  # £120.00 → 120 (int division)
 
     @pytest.mark.django_db
     def test_context_includes_annual_discount_percent(self):
@@ -62,7 +62,7 @@ class TestPublicPricingContext:
         ctx = _get_public_pricing_context()
         assert "tier_pounds" in ctx
         if float(settings.VAT_RATE) == 0.20:
-            assert ctx["tier_pounds"]["pro"] == 24
+            assert ctx["tier_pounds"]["pro"] == 12
 
 
 class TestPromotionPricingDisplay:
@@ -90,9 +90,9 @@ class TestPromotionPricingDisplay:
         ctx = _get_public_pricing_context()
 
         pro = ctx["promotions_by_tier"]["pro"]
-        assert pro["pricing"]["monthly"]["original"] == "£24"
-        assert pro["pricing"]["monthly"]["discounted"] == "£12"
-        assert pro["pricing"]["annual"]["discounted"] == "£115.20"
+        assert pro["pricing"]["monthly"]["original"] == "£12"
+        assert pro["pricing"]["monthly"]["discounted"] == "£6"
+        assert pro["pricing"]["annual"]["discounted"] == "£60"
         assert 5 <= pro["pricing"]["months_left"] <= 6
         assert "mths left" in pro["promo_note"]
 

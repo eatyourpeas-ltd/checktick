@@ -18,4 +18,4 @@ all exports and analysis.
 
 Continued failure to respond to data subject requests may result in survey suspension.
 
-Please contact support@checktick.com if you have questions.
+Please contact support@checktick.uk if you have questions.

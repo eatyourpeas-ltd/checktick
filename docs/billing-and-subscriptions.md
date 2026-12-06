@@ -19,7 +19,7 @@ CheckTick uses a secure payment provider to handle all billing. We offer flexibl
 ## Pricing
 
 All prices are **inclusive of UK VAT at the configured rate** (default 20%).
-The base rate is **£20 per seat (ex VAT)**, which yields **£24 per seat (inc VAT)**
+The base rate is **£10 per seat (ex VAT)**, which yields **£12 per seat (inc VAT)**
 when `VAT_RATE=0.20`. Both the per-seat base price and the VAT rate are driven
 by environment variables, so changing `VAT_RATE` (or `BASE_SEAT_PRICE_EX_VAT`)
 flows through to checkout amounts, invoices, and the public pricing page
@@ -28,32 +28,37 @@ without a code deploy.
 ### Monthly and Annual Billing
 
 Pro and Team tiers support both **monthly** and **annual** billing. Annual
-billing applies a configurable discount (default 20%, set via
-`ANNUAL_DISCOUNT_PERCENT`) to the equivalent monthly price × 12. VAT is
+billing applies a configurable discount (default 16.6667% — "2 months
+free" — set via `ANNUAL_DISCOUNT_PERCENT`) to the equivalent monthly price × 12. VAT is
 computed on the discounted annual ex-VAT amount.
 
-At the default `ANNUAL_DISCOUNT_PERCENT=20`, annual subscribers save
-approximately 2.4 months' worth of fees compared to monthly billing.
+At the default `ANNUAL_DISCOUNT_PERCENT=16.6667` ("2 months free"), annual
+subscribers save two months' worth of fees compared to monthly billing
+(annual = 10 × monthly).
 
 ### Default Hosted Prices
 
-Hosted pricing defaults are configured in application settings and used for checkout unless overridden by Platform Admin. The values below assume the default `VAT_RATE=0.20`, `BASE_SEAT_PRICE_EX_VAT=20`, and `ANNUAL_DISCOUNT_PERCENT=20`:
+Hosted pricing defaults are configured in application settings and used for checkout unless overridden by Platform Admin. The values below assume the default `VAT_RATE=0.20`, `BASE_SEAT_PRICE_EX_VAT=10`, and `ANNUAL_DISCOUNT_PERCENT=16.6667`:
 
 **Monthly billing:**
 
-- **Individual Pro:** £24/month (inc VAT), £20/month (ex VAT)
-- **Team Small (5 seats):** £120/month (inc VAT), £100/month (ex VAT)
-- **Team Medium (15 seats):** £360/month (inc VAT), £300/month (ex VAT)
-- **Team Large (50 seats):** £1,200/month (inc VAT), £1,000/month (ex VAT)
+- **Individual Pro:** £12/month (inc VAT), £10/month (ex VAT)
+- **Team Small (5 seats):** £75/month (inc VAT), £62.50/month (ex VAT)
+- **Team Medium (15 seats):** £180/month (inc VAT), £150/month (ex VAT)
+- **Team Large (50 seats):** £450/month (inc VAT), £375/month (ex VAT)
 
-**Annual billing (20% discount):**
+**Annual billing ("2 months free", 16.6667% discount):**
 
-- **Individual Pro:** £230.40/year (inc VAT), £192/year (ex VAT) — equivalent to £19.20/month
-- **Team Small (5 seats):** £1,152/year (inc VAT), £960/year (ex VAT) — equivalent to £96/month
-- **Team Medium (15 seats):** £3,456/year (inc VAT), £2,880/year (ex VAT) — equivalent to £288/month
-- **Team Large (50 seats):** £11,520/year (inc VAT), £9,600/year (ex VAT) — equivalent to £960/month
+- **Individual Pro:** £120/year (inc VAT), £100/year (ex VAT) — equivalent to £10/month
+- **Team Small (5 seats):** £750/year (inc VAT), £625/year (ex VAT) — equivalent to £62.50/month
+- **Team Medium (15 seats):** £1,800/year (inc VAT), £1,500/year (ex VAT) — equivalent to £150/month
+- **Team Large (50 seats):** £4,500/year (inc VAT), £3,750/year (ex VAT) — equivalent to £375/month
 
 Organisation and Enterprise pricing remain bespoke.
+
+**One-off purchases:**
+
+- **Project pass:** £49 one-off (inc VAT), £40.83 (ex VAT) — stored as `4083` pence in `settings.SUBSCRIPTION_TIERS["project"]` with `one_off: True` and no `billing_cycles`. Collected as a single Direct Debit payment against a mandate set up through the existing checkout redirect flow. Pass length is configurable via `PROJECT_PASS_DAYS` (default 183).
 
 ## Available Plans
 
@@ -69,11 +74,19 @@ Organisation and Enterprise pricing remain bespoke.
 
 **Individual Pro**
 
-- £24/month (inc VAT) - 1 seat
+- £12/month (inc VAT) - 1 seat
 - Unlimited surveys
 - Unlimited responses
 - Collaboration features
 - Email support
+
+**Project (one-off pass)**
+
+- £49 one-off payment (inc VAT), £40.83 (ex VAT)
+- One designated "premium survey" with patient-data templates and all 8 layouts
+- Plus the normal free allowance: 3 more surveys, linear layout only (4 active surveys total)
+- Runs for 6 months (183 days) from payment confirmation — no auto-renewal
+- One pass per account per rolling 12 months
 
 ### Team Plans
 
@@ -81,7 +94,7 @@ Teams provide shared billing and collaboration for groups of 5-50 users.
 
 **Team Small**
 
-- £120/month (inc VAT) - 5 seats
+- £75/month (inc VAT) - 5 seats
 - 5 team members
 - Unlimited active surveys
 - Role-based access (Admin/Creator/Viewer)
@@ -89,14 +102,14 @@ Teams provide shared billing and collaboration for groups of 5-50 users.
 
 **Team Medium**
 
-- £360/month (inc VAT) - 15 seats
+- £180/month (inc VAT) - 15 seats
 - 15 team members
 - Unlimited active surveys
 - All Team Small features
 
 **Team Large**
 
-- £1,200/month (inc VAT) - 50 seats
+- £450/month (inc VAT) - 50 seats
 - 50 team members
 - Unlimited active surveys
 - All Team Medium features
@@ -105,7 +118,7 @@ Teams provide shared billing and collaboration for groups of 5-50 users.
 
 **Organisation**
 
-- Bespoke per-seat pricing (default £24/seat/month inc VAT)
+- Bespoke per-seat pricing (default £12/seat/month inc VAT)
 - Custom number of seats
 - Multiple teams within organisation
 - Private datasets
@@ -127,6 +140,35 @@ The appraisal workflow (`/appraisal/`) is included with the Organisation tier. I
 - SSO/OIDC integration
 - Dedicated support
 - SLA guarantee
+
+## Project Pass
+
+The Project tier is a **one-off purchase** rather than a subscription, aimed at single studies that need advanced layouts and patient-data templates without a recurring plan.
+
+**What you get:**
+
+- One designated **premium survey** (`Survey.is_project_premium`, one per account) which allows patient-data templates and all layouts (section menu, RCT, guided, staged, matrix, Delphi, diary).
+- The normal free allowance alongside it: 3 more surveys, linear layout only, no patient data — 4 active surveys in total.
+
+**Not included:** custom datasets, collaboration (editors/viewers), teams, and organisations. Basic API access is unchanged (the free tier already has it).
+
+**Duration and renewal:**
+
+- The pass runs for **6 months (183 days)** from payment confirmation (`PROJECT_PASS_DAYS`). There is no auto-renewal.
+- **One pass per account per rolling 12 months**, enforced at checkout. If you try to buy a second project within the window, you are steered towards annual Pro.
+
+**Payment and activation:**
+
+- The £49 (inc VAT) price is collected as a single Direct Debit payment (`PaymentClient.create_payment`) against a mandate set up through the existing redirect flow.
+- Activation happens on the payment provider's `payments.confirmed` webhook, which calls `UserProfile.activate_project_pass()`. Direct Debit one-off payments can take several working days to confirm, so the UI sets expectations accordingly — premium features are not available the instant you return to CheckTick.
+
+**Expiry and lapse:**
+
+- The pass follows the standard lapse path: pre-expiry warning emails fire at 1 month/1 week/1 day (the pass end date is stored in `subscription_current_period_end`), then the daily `process_expired_subscriptions` cron downgrades the account to Free, closing the premium survey first (read-only; export is always available). Because a pass has no `payment_subscription_id`, the standard 7-day manual-upgrade grace period applies after the end date before the downgrade runs.
+- Buying a new pass or upgrading within **90 days** restores access — auto-closed surveys reopen via the existing `reopen_surveys_on_upgrade` mechanism.
+- After 90 days nothing further happens: the account stays on Free and the premium survey stays closed but readable and exportable — **data is not deleted, ever**.
+
+> **Planned:** crediting the remaining pass value towards an annual Pro upgrade.
 
 ## VAT Information
 
@@ -179,6 +221,16 @@ CheckTick does not store complete payment credentials directly in application da
 4. Select your desired plan
 5. Complete the checkout process
 6. Your new features are available immediately
+
+### Buying a Project Pass
+
+The Project tier is a one-off purchase rather than a subscription:
+
+1. Select the Project pass at checkout
+2. Set up a Direct Debit mandate through the existing redirect flow
+3. The one-off payment is collected against that mandate
+
+Unlike subscriptions, activation happens on the payment provider's `payments.confirmed` webhook. Direct Debit one-off payments can take several working days to confirm, so the UI sets expectations accordingly — features are not available the instant you return to CheckTick. Only one pass can be bought per account per rolling 12 months — checkout checks confirmed project-pass payments from the last 365 days (`PROJECT_PASS_REPEAT_WINDOW_DAYS`), and a second purchase within the window is steered towards annual Pro.
 
 ## Managing Your Subscription
 
@@ -376,6 +428,7 @@ Platform admins can manually upgrade a free account to a paid tier (Pro, Team, O
 | Free | No expiry (ignored) |
 | Pro, Team Small/Medium/Large | Expiry required (1/2/5 years or custom date) |
 | Organisation, Enterprise | Defaults to no expiry; optional renewal date |
+| Project | Fixed 6-month (183-day) pass from payment confirmation; no renewal date choice |
 
 ### Pre-Expiry Warnings
 
@@ -393,8 +446,10 @@ When the expiry date passes, the daily `process_expired_subscriptions` cron:
 
 1. **Grace period**: For manually upgraded accounts (no GoCardless subscription), a 7-day grace period is applied before downgrade, matching the GoCardless past-due grace period. GoCardless subscriptions are downgraded immediately (the provider has already notified the user).
 2. Downgrades the account to Free.
-3. Auto-closes excess surveys beyond the Free tier limit (3), oldest first. Closed surveys are read-only (not deleted).
+3. Auto-closes excess surveys beyond the Free tier limit (3), oldest first. Closed surveys are read-only (not deleted). When downgrading from a Project pass, the premium survey is always closed first.
 4. Sends a "Subscription Expired" email.
+
+Project passes reuse the same machinery: the pass end date is stored in `subscription_current_period_end`, the warning emails above fire before it, and expiry is handled by `process_expired_subscriptions`. See [Project Pass](#project-pass) for the full expiry and grace-window behaviour.
 
 ### Audit and Notification
 
@@ -488,8 +543,8 @@ For more details, see our [Refund Policy](/docs/refund-policy/).
 Organisations are billed per user per month, with a choice of monthly or
 annual billing cycle set by the platform admin:
 
-- **Base rate**: £24/user/month (inc VAT) at the default `VAT_RATE=0.20`, derived from the `BASE_SEAT_PRICE_EX_VAT` setting (£20 ex VAT)
-- **Annual billing**: When the org's billing cycle is set to annual, the annual discount (`ANNUAL_DISCOUNT_PERCENT`, default 20%) is applied to the monthly rate × 12. The platform admin sets this per-organisation in the org form.
+- **Base rate**: £12/user/month (inc VAT) at the default `VAT_RATE=0.20`, derived from the `BASE_SEAT_PRICE_EX_VAT` setting (£10 ex VAT)
+- **Annual billing**: When the org's billing cycle is set to annual, the annual discount (`ANNUAL_DISCOUNT_PERCENT`, default 16.6667%) is applied to the monthly rate × 12. The platform admin sets this per-organisation in the org form.
 - **Minimum commitment**: Contact sales
 - **Invoice billing**: Available for organisations
 - **Appraisal seats**: Appraisal seats are clinicians only (Responsible Officer, appraisers, and appraisees). Patients and colleague raters are respondents and do not use a seat. See [Appraisal (Organisation tier)](#appraisal-organisation-tier).
@@ -615,7 +670,7 @@ If you encounter billing issues:
 **For FREE and PRO users:**
 
 - Check the [FAQ section](/docs/getting-started/#frequently-asked-questions)
-- Visit [Community Discussions](https://github.com/eatyourpeas/checktick/discussions)
+- Visit [Community Discussions](https://github.com/eatyourpeas-ltd/checktick/discussions)
 - Email support: [support@checktick.uk](mailto:support@checktick.uk)
 
 **For ORganisaTION and ENTERPRISE users:**

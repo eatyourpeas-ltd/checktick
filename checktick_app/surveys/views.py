@@ -9161,8 +9161,9 @@ def survey_groups(request: HttpRequest, slug: str) -> HttpResponse:
             messages.error(request, _("Unknown layout."))
             return redirect("surveys:groups", slug=slug)
         # Tier gate: free tier can only use linear. All paid tiers get
-        # every layout (see tier_limits.py allowed_layouts).
-        can_use, reason = check_layout_permission(request.user, chosen)
+        # every layout (see tier_limits.py allowed_layouts). Project tier
+        # accounts may use non-linear layouts on their premium survey only.
+        can_use, reason = check_layout_permission(request.user, chosen, survey=survey)
         if not can_use:
             messages.error(request, reason)
             return redirect("surveys:groups", slug=slug)
@@ -10593,8 +10594,9 @@ def survey_groups(request: HttpRequest, slug: str) -> HttpResponse:
                 ]
             ).order_by("order", "id")
         ),
-        # Layout tier gating (see tier_limits.py allowed_layouts).
-        "allowed_layouts": get_allowed_layouts(request.user),
+        # Layout tier gating (see tier_limits.py allowed_layouts). The
+        # survey context lets Project passes see their premium-survey set.
+        "allowed_layouts": get_allowed_layouts(request.user, survey=survey),
     }
     if any(
         v for k, v in brand_overrides.items() if k != "primary_hex"
@@ -12716,7 +12718,9 @@ def _build_question_pane_context(
 
     from checktick_app.core.tier_limits import check_patient_data_permission
 
-    can_collect_patient_data, _ = check_patient_data_permission(request.user)
+    can_collect_patient_data, _ = check_patient_data_permission(
+        request.user, survey=survey
+    )
 
     snomed_available = True
     snomed_datasets_meta: dict[str, dict] = {}
@@ -13410,7 +13414,7 @@ def builder_group_template_add(
         # Check if user can collect patient data (FREE tier cannot)
         from checktick_app.core.tier_limits import check_patient_data_permission
 
-        can_collect, reason = check_patient_data_permission(request.user)
+        can_collect, reason = check_patient_data_permission(request.user, survey=survey)
         if not can_collect:
             messages.error(request, reason)
             questions_qs = survey.questions.select_related("group").filter(group=group)
@@ -13549,7 +13553,7 @@ def builder_question_template_patient_update(
         key for key in request.POST.getlist("fields") if key in DEMOGRAPHIC_FIELD_DEFS
     }
     include_imd = request.POST.get("include_imd") in ("on", "true", "1")
-    address_lookup = request.POST.get("address_lookup") in ("on", "true", "1")
+    address_lookup = _resolve_address_lookup_flag(request, survey)
 
     updated_fields: list[dict[str, Any]] = []
     for field in normalized.get("fields", []):
@@ -13598,7 +13602,7 @@ def builder_group_question_template_patient_update(
         key for key in request.POST.getlist("fields") if key in DEMOGRAPHIC_FIELD_DEFS
     }
     include_imd = request.POST.get("include_imd") in ("on", "true", "1")
-    address_lookup = request.POST.get("address_lookup") in ("on", "true", "1")
+    address_lookup = _resolve_address_lookup_flag(request, survey)
 
     updated_fields: list[dict[str, Any]] = []
     for field in normalized.get("fields", []):
@@ -13628,6 +13632,26 @@ def builder_group_question_template_patient_update(
     )
 
 
+def _resolve_address_lookup_flag(request: HttpRequest, survey: Survey) -> bool:
+    """Honour the address_lookup checkbox only when the owner's tier allows it.
+
+    Address lookup uses the charged OS Places API, so it is gated to paid
+    tiers (Project: premium survey only). When not permitted the flag is
+    forced off and a message explains why — respondents can always enter
+    addresses manually.
+    """
+    from checktick_app.core.tier_limits import check_address_lookup_permission
+
+    requested = request.POST.get("address_lookup") in ("on", "true", "1")
+    if not requested:
+        return False
+    allowed, reason = check_address_lookup_permission(request.user, survey=survey)
+    if not allowed:
+        messages.error(request, reason)
+        return False
+    return True
+
+
 @login_required
 @require_http_methods(["POST"])
 def builder_question_template_professional_update(
@@ -13650,7 +13674,7 @@ def builder_question_template_professional_update(
         key: request.POST.get(f"ods_{key}") in ("on", "true", "1")
         for key in PROFESSIONAL_ODS_FIELDS
     }
-    address_lookup = request.POST.get("address_lookup") in ("on", "true", "1")
+    address_lookup = _resolve_address_lookup_flag(request, survey)
 
     updated_fields: list[dict[str, Any]] = []
     for field in normalized.get("fields", []):
@@ -13703,7 +13727,7 @@ def builder_group_question_template_professional_update(
         key: request.POST.get(f"ods_{key}") in ("on", "true", "1")
         for key in PROFESSIONAL_ODS_FIELDS
     }
-    address_lookup = request.POST.get("address_lookup") in ("on", "true", "1")
+    address_lookup = _resolve_address_lookup_flag(request, survey)
 
     updated_fields: list[dict[str, Any]] = []
     for field in normalized.get("fields", []):
@@ -15863,6 +15887,8 @@ def bulk_upload(request: HttpRequest, slug: str) -> HttpResponse:
 
         # Tier gate for layout-specific outline blocks: free tier can only
         # use linear. Import once here so all layout blocks below can use it.
+        # The survey context lets Project passes apply layouts to their
+        # premium survey (auto-designated on first use).
         from checktick_app.core.tier_limits import check_layout_permission
 
         # Apply SECTION_MENU config from the outline (step 7).
@@ -15870,7 +15896,7 @@ def bulk_upload(request: HttpRequest, slug: str) -> HttpResponse:
         if section_menu_cfg:
             # Tier gate: free tier cannot use non-linear layouts.
             can_use, reason = check_layout_permission(
-                request.user, Survey.Layout.SECTION_MENU
+                request.user, Survey.Layout.SECTION_MENU, survey=survey
             )
             if not can_use:
                 messages.error(request, reason)
@@ -15915,7 +15941,9 @@ def bulk_upload(request: HttpRequest, slug: str) -> HttpResponse:
         # Apply RANDOMISED config from the outline (step 6).
         randomised_cfg = parsed.get("randomised")
         if randomised_cfg:
-            can_use, reason = check_layout_permission(request.user, Survey.Layout.RCT)
+            can_use, reason = check_layout_permission(
+                request.user, Survey.Layout.RCT, survey=survey
+            )
             if not can_use:
                 messages.error(request, reason)
             else:
@@ -15976,7 +16004,7 @@ def bulk_upload(request: HttpRequest, slug: str) -> HttpResponse:
         staged_cfg = parsed.get("staged")
         if staged_cfg:
             can_use, reason = check_layout_permission(
-                request.user, Survey.Layout.STAGED
+                request.user, Survey.Layout.STAGED, survey=survey
             )
             if not can_use:
                 messages.error(request, reason)
@@ -16047,7 +16075,7 @@ def bulk_upload(request: HttpRequest, slug: str) -> HttpResponse:
         matrix_cfg = parsed.get("matrix")
         if matrix_cfg:
             can_use, reason = check_layout_permission(
-                request.user, Survey.Layout.MATRIX
+                request.user, Survey.Layout.MATRIX, survey=survey
             )
             if not can_use:
                 messages.error(request, reason)
@@ -16071,7 +16099,7 @@ def bulk_upload(request: HttpRequest, slug: str) -> HttpResponse:
         delphi_cfg = parsed.get("delphi")
         if delphi_cfg:
             can_use, reason = check_layout_permission(
-                request.user, Survey.Layout.DELPHI
+                request.user, Survey.Layout.DELPHI, survey=survey
             )
             if not can_use:
                 messages.error(request, reason)
@@ -16142,7 +16170,9 @@ def bulk_upload(request: HttpRequest, slug: str) -> HttpResponse:
         # implementation-plan.md §6 Outline grammar).
         diary_cfg = parsed.get("diary")
         if diary_cfg:
-            can_use, reason = check_layout_permission(request.user, Survey.Layout.DIARY)
+            can_use, reason = check_layout_permission(
+                request.user, Survey.Layout.DIARY, survey=survey
+            )
             if not can_use:
                 messages.error(request, reason)
             else:
@@ -19448,7 +19478,7 @@ def validate_nhs_number(request: HttpRequest) -> HttpResponse:
 
 
 def _address_lookup_context(
-    prefix: str, post: QueryDict | None = None
+    prefix: str, post: QueryDict | None = None, lookup_allowed: bool = True
 ) -> dict[str, Any]:
     """Build template context for the address-lookup partial.
 
@@ -19456,6 +19486,11 @@ def _address_lookup_context(
     "Find address" / address-select submission), runs the lookup against the
     postcode in the form and applies ``{prefix}_address_index`` to prefill the
     chosen address (a select change re-runs the same postcode lookup).
+
+    ``lookup_allowed`` is False when the survey owner's tier does not include
+    the charged OS Places lookup (free tier, or a Project pass used on a
+    non-premium survey). The widget then shows the manual-entry hint; the
+    address fields themselves are always editable.
     """
     prefix = (prefix or "").strip()
     if not prefix or len(prefix) > 64 or not re.fullmatch(r"[A-Za-z0-9_\-]+", prefix):
@@ -19464,10 +19499,15 @@ def _address_lookup_context(
     ctx: dict[str, Any] = {
         # The partial names inputs q_{{ qid }}_*; accept either "12" or "q_12"
         "qid": prefix[2:] if prefix.startswith("q_") else prefix,
-        "configured": AddressLookupService.is_configured(),
+        "configured": AddressLookupService.is_configured() and lookup_allowed,
         "addresses": [],
         "label": "Address",
     }
+    if not lookup_allowed:
+        ctx["lookup_unavailable_reason"] = (
+            "Address lookup is not included in this survey's plan — "
+            "please enter the address manually below."
+        )
     if post is None:
         return ctx
 
@@ -19508,9 +19548,24 @@ def address_lookup(request: HttpRequest) -> HttpResponse:
     Expects a ``prefix`` field identifying which widget submitted, so the same
     endpoint serves any number of address questions/templates on a page.
     Returns the address-lookup partial. Never logs the postcode (personal data).
+
+    The lookup is charged per call (OS Places API), so it is gated on the
+    survey owner's tier via the ``survey_slug`` hidden field the widget
+    submits. Fail-closed: without an identifiable, permitted survey the
+    widget falls back to manual entry.
     """
+    from checktick_app.core.tier_limits import check_address_lookup_permission
+
     prefix = request.POST.get("prefix", "")
-    ctx = _address_lookup_context(prefix, request.POST)
+    lookup_allowed = False
+    survey_slug = (request.POST.get("survey_slug") or "").strip()
+    if survey_slug:
+        survey = Survey.objects.filter(slug=survey_slug).select_related("owner").first()
+        if survey is not None:
+            lookup_allowed, _reason = check_address_lookup_permission(
+                survey.owner, survey=survey
+            )
+    ctx = _address_lookup_context(prefix, request.POST, lookup_allowed=lookup_allowed)
     return render(request, "surveys/partials/address_lookup.html", ctx)
 
 

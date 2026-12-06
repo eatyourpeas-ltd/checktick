@@ -280,5 +280,5 @@ If you have questions about datasets:
 
 1. Check this documentation
 2. Review the [API examples](api-datasets.md)
-3. Ask in [Discussions](https://github.com/eatyourpeas/checktick/discussions)
-4. Report issues in [Issues](https://github.com/eatyourpeas/checktick/issues)
+3. Ask in [Discussions](https://github.com/eatyourpeas-ltd/checktick/discussions)
+4. Report issues in [Issues](https://github.com/eatyourpeas-ltd/checktick/issues)

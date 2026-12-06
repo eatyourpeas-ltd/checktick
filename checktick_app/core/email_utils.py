@@ -1149,6 +1149,59 @@ def send_subscription_expired_email(
     )
 
 
+def send_project_pass_activated_email(user) -> bool:
+    """Send confirmation when a Project pass payment is confirmed.
+
+    Sent by the ``payments.confirmed`` webhook handler. Direct Debit one-off
+    payments take several working days to confirm, so this email is the
+    user's signal that their 6 months have started.
+    """
+    logger.info(f"Sending Project pass activation email to {user.email}")
+
+    branding = get_platform_branding()
+    days = int(getattr(settings, "PROJECT_PASS_DAYS", 183))
+
+    markdown_lines = [
+        "# Your Project Pass Is Active",
+        "",
+        f"Hi {user.first_name or user.username},",
+        "",
+        "Your Project pass payment has been confirmed and your pass is now "
+        f"active for the next {days} days (about 6 months).",
+        "",
+        "## What Your Pass Includes",
+        "",
+        "- **One premium survey** with patient-data templates (NHS numbers, "
+        "clinical data) and every layout (section menu, RCT, guided, staged, "
+        "matrix, Delphi, Diary/EMA)",
+        "- Your usual 3 free surveys (linear layout, no patient data)",
+        "- Data export at any time",
+        "",
+        "The first survey you use a premium feature on becomes your premium "
+        "survey for the duration of the pass.",
+        "",
+        "## After Your Pass Ends",
+        "",
+        "Your premium survey becomes read-only (you can still view and "
+        "export everything). You have 90 days to buy a new pass or upgrade "
+        "to restore full access — after that your account returns to the "
+        "Free tier, but your data is kept and remains exportable.",
+        "",
+        "There is no auto-renewal — nothing further will be charged.",
+        "",
+        "Best regards,",
+        f"The {branding['title']} Team",
+    ]
+
+    return send_branded_email(
+        to_email=user.email,
+        subject=f"Your Project Pass Is Active - {branding['title']}",
+        markdown_content="\n".join(markdown_lines),
+        branding=branding,
+        context={"user": user},
+    )
+
+
 def send_exception_review_raised_email(ro, review) -> bool:
     """Notify a Responsible Officer that an exception review awaits their
     co-signature (§9, D10).

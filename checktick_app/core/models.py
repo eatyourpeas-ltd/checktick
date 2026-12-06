@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import models
@@ -240,6 +242,7 @@ class UserProfile(models.Model):
     # Account tiers
     class AccountTier(models.TextChoices):
         FREE = "free", "Free"
+        PROJECT = "project", "Project"
         PRO = "pro", "Professional"
         TEAM_SMALL = "team_small", "Team Small"
         TEAM_MEDIUM = "team_medium", "Team Medium"
@@ -432,9 +435,10 @@ class UserProfile(models.Model):
         """
         tier_order = {
             self.AccountTier.FREE: 0,
-            self.AccountTier.PRO: 1,
-            self.AccountTier.ORGANIZATION: 2,
-            self.AccountTier.ENTERPRISE: 3,
+            self.AccountTier.PROJECT: 1,
+            self.AccountTier.PRO: 2,
+            self.AccountTier.ORGANIZATION: 3,
+            self.AccountTier.ENTERPRISE: 4,
         }
         effective = self.get_effective_tier()
         return tier_order.get(effective, 0) >= tier_order.get(tier, 0)
@@ -560,6 +564,20 @@ class UserProfile(models.Model):
         # Auto-close excess surveys if target tier has a survey limit
         surveys_closed = 0
         if target_limits.max_surveys is not None:
+            # A lapsing Project pass must always close its premium survey:
+            # it holds patient data and non-linear layouts that the target
+            # (free) tier does not allow, regardless of survey age.
+            if self.account_tier == self.AccountTier.PROJECT:
+                premium = Survey.objects.filter(
+                    owner=self.user,
+                    is_project_premium=True,
+                ).exclude(status=Survey.Status.CLOSED)
+                for survey in premium:
+                    survey.status = Survey.Status.CLOSED
+                    survey.closed_by_downgrade = True
+                    survey.save(update_fields=["status", "closed_by_downgrade"])
+                    surveys_closed += 1
+
             # Get all active/draft surveys ordered by created_at (oldest first)
             active_surveys = (
                 Survey.objects.filter(
@@ -663,6 +681,58 @@ class UserProfile(models.Model):
             active_count += 1
 
         return reopened
+
+    def activate_project_pass(self, days: int | None = None) -> None:
+        """Activate a Project pass after the one-off payment is confirmed.
+
+        Sets the account to the Project tier with a fixed end date
+        (``subscription_current_period_end``) so the existing expiry cron,
+        pre-expiry warning emails, and downgrade machinery all treat the pass
+        exactly like any other time-limited subscription.
+        """
+        from django.utils import timezone
+
+        if days is None:
+            days = int(getattr(settings, "PROJECT_PASS_DAYS", 183))
+        self.account_tier = self.AccountTier.PROJECT
+        self.subscription_status = self.SubscriptionStatus.ACTIVE
+        self.subscription_current_period_end = timezone.now() + timedelta(days=days)
+        self.tier_changed_at = timezone.now()
+        # Reset warning tracking so pre-expiry emails restart for the pass.
+        self.last_expiry_warning_stage = ""
+        self.last_expiry_warning_sent_at = None
+        self.save(
+            update_fields=[
+                "account_tier",
+                "subscription_status",
+                "subscription_current_period_end",
+                "tier_changed_at",
+                "last_expiry_warning_stage",
+                "last_expiry_warning_sent_at",
+                "updated_at",
+            ]
+        )
+        # Re-open surveys auto-closed by a previous lapse (e.g. a prior pass
+        # or subscription that expired). Respects the Project survey limit.
+        self.reopen_surveys_on_upgrade(self.AccountTier.PROJECT)
+
+    @property
+    def project_premium_survey(self):
+        """The account's designated Project premium survey, if any."""
+        from checktick_app.surveys.models import Survey
+
+        return Survey.objects.filter(owner=self.user, is_project_premium=True).first()
+
+    @property
+    def has_active_project_pass(self) -> bool:
+        """True while the Project pass is paid for and within its 6 months."""
+        from django.utils import timezone
+
+        return (
+            self.get_effective_tier() == self.AccountTier.PROJECT
+            and self.subscription_current_period_end is not None
+            and self.subscription_current_period_end > timezone.now()
+        )
 
     def update_subscription(
         self,

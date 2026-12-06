@@ -6,7 +6,7 @@ priority: 1
 
 # Terms of Service
 
-**Last Updated: 4 January 2026**
+**Last Updated: 6 December 2026**
 
 Welcome to CheckTick. These Terms of Service ("Terms") govern your access to and use of CheckTick's survey platform, website, and services (collectively, the "Service"), operated by Eatyourpeas Ltd. By accessing or using the Service, you agree to be bound by these Terms.
 
@@ -23,7 +23,7 @@ If you are using the Service on behalf of an organisation, you represent that yo
 
 ## 2. Account Types and Tiers
 
-CheckTick offers four account tiers:
+CheckTick offers six account tiers:
 
 ### 2.1 FREE Tier
 
@@ -32,26 +32,45 @@ CheckTick offers four account tiers:
 * No collaboration features
 * Community support
 
-### 2.2 PRO Tier
+### 2.2 PROJECT Tier (one-off pass)
+
+* One premium survey with patient-data templates and all layouts
+* Also includes the standard 3 free surveys (linear layout only, no patient data) — 4 active surveys total
+* Excludes custom datasets, collaboration, and teams
+* One-off payment for a 6-month term (no auto-renewal)
+* One pass per account per rolling 12 months
+* See section 4.5 for purchase and expiry terms
+
+### 2.3 PRO Tier
 
 * Unlimited surveys
 * Unlimited responses
-* Add up to 10 editors per survey
+* Patient-data templates and all survey layouts
+* Collaboration on individual surveys — add up to 10 editors per survey (no team features)
 * Email support
 * Requires paid subscription
 
-### 2.3 ORganisaTION Tier
+### 2.4 TEAM Tier (Small / Medium / Large)
 
 * All PRO features
-* Unlimited collaborators per survey
-* Viewer role for read-only access
-* Priority email support
-* Team management features
+* Up to 50 active surveys
+* Team collaboration with editor and viewer roles (5 / 15 / 50 members by size)
+* Team-level encryption key management and admin recovery
+* Email support
 * Requires paid subscription
 
-### 2.4 ENTERPRISE Tier
+### 2.5 ORGANISATION Tier
 
-* All ORganisaTION features
+* All TEAM features
+* Unlimited surveys and collaborators per survey
+* Viewer role for read-only access
+* Organisation-level encryption key management
+* Priority email support
+* Requires a bespoke per-seat subscription
+
+### 2.6 ENTERPRISE Tier
+
+* All ORGANISATION features
 * Custom branding and theming
 * SSO/OIDC authentication
 * Dedicated support
@@ -94,7 +113,7 @@ We reserve the right to suspend or terminate your account if:
 ### 4.1 Billing
 
 * Subscriptions are billed monthly or annually in advance
-* Prices are stated in GBP (£) and exclude applicable taxes
+* For self-serve tiers, prices displayed at checkout are VAT-inclusive (UK VAT is included in the displayed price, consistent with our Refund Policy). Our VAT registration number appears on invoices.
 * Payment processing is handled by our secure payment provider
 * You authorize our payment provider to charge your chosen payment method
 * All fees are non-refundable except as stated in our Refund Policy
@@ -118,6 +137,25 @@ We reserve the right to suspend or terminate your account if:
 * If payment fails, we will attempt to collect payment again
 * Your access to paid features may be suspended during payment failures
 * Your account may be downgraded to FREE tier if payment issues persist
+
+### 4.5 Project Pass (One-Off Purchase)
+
+The PROJECT tier is a one-off purchase rather than a subscription:
+
+* A single payment of the displayed (VAT-inclusive) price is collected by Direct Debit
+* There is **no auto-renewal**; the pass is not billed again automatically
+* The pass is limited to one per account per rolling 12 months
+* Access to premium features ends 6 months after payment; the premium survey is then closed (read-only) with export always available
+* For 90 days after access ends, you can buy a new pass or upgrade to restore full access — auto-closed surveys reopen
+* After the 90-day grace period, the account reverts to FREE tier; survey data is retained in read-only form and remains exportable — it is not deleted
+* All fees are non-refundable except as stated in our Refund Policy, including the 14-day consumer right to cancel that applies to initial purchases
+
+### 4.6 Promotional Pricing
+
+* Promotional prices (including founding-member pricing) are held for as long as the relevant subscription remains continuous
+* A subscription is continuous while it renews without a lapse in billing; a cancellation, expiry, or lapse for non-payment ends the lock
+* If a locked subscription ends and you subscribe again, the then-current list price applies
+* Promotions apply only to the tiers stated in the promotion's terms and may exclude one-off purchases such as the Project pass
 
 ## 5. Use of the Service
 
@@ -244,7 +282,7 @@ See our Data Governance documentation for detailed guidance on these requirement
 
 ## 7. Content and Data
 
-### 6.1 Your Content
+### 7.1 Your Content
 
 * You retain ownership of all content you create or upload ("Your Content")
 * You grant CheckTick a license to host, store, and process Your Content solely to provide the Service
@@ -254,7 +292,8 @@ See our Data Governance documentation for detailed guidance on these requirement
 ### 7.2 Data Retention and Deletion
 
 * Active survey data is retained while your account is active
-* Survey data is automatically deleted after the retention period expires (default: 6 months, maximum: 24 months)
+* The retention clock starts when **you** close a survey: closed surveys are automatically deleted after the retention period expires (default: 6 months, maximum: 24 months)
+* Surveys that **we** auto-close (for example when a subscription or Project pass expires and the account is downgraded) are **not** auto-deleted: they remain in read-only form with export always available until you close or delete them, or your account is terminated
 * Deleted surveys may be retained in encrypted backups for up to 90 days
 * After account termination, data may be retained as required by law
 * You will receive warnings before automatic deletion (at 1 month, 1 week, and 1 day)
@@ -262,57 +301,57 @@ See our Data Governance documentation for detailed guidance on these requirement
 
 ### 7.3 Data Export
 
-* You may export your survey data at any time after closing a survey
+* You may export your survey data at any time — including for closed surveys and for surveys on a lapsed pass or subscription
 * Export formats include CSV and JSON
 * All data exports are logged and audited
 * You are responsible for maintaining backups of your data
 * When you export data, you accept responsibility for its secure storage and handling
 
-## 7. Intellectual Property
+## 8. Intellectual Property
 
-### 7.1 Eatyourpeas Ltd's Rights
+### 8.1 Eatyourpeas Ltd's Rights
 
 * CheckTick is owned and operated by Eatyourpeas Ltd, a company registered in England and Wales
 * Eatyourpeas Ltd owns all rights to the Service, including code, design, and trademarks
 * These Terms do not grant you any intellectual property rights except as necessary to use the Service
 * CheckTick is open source software licensed under the GNU Affero General Public License v3.0 (AGPL-3.0)
 
-### 7.2 Open Source
+### 8.2 Open Source
 
-* The CheckTick source code is available at https://github.com/eatyourpeas/checktick
+* The CheckTick source code is available at https://github.com/eatyourpeas-ltd/checktick
 * Self-hosting CheckTick is permitted under the AGPL-3.0 license terms
 * Commercial use of CheckTick must comply with the AGPL-3.0 license
 
-### 7.3 Feedback
+### 8.3 Feedback
 
 * We welcome feedback and suggestions about the Service
 * You grant us a perpetual, royalty-free license to use any feedback you provide
 * We have no obligation to implement any feedback
 
-## 8. API Access
+## 9. API Access
 
-### 8.1 API Terms
+### 9.1 API Terms
 
 * API access is subject to these Terms and our API documentation
 * You must authenticate all API requests
 * You must not exceed reasonable rate limits
 * We may throttle or block abusive API usage
 
-### 8.2 API Changes
+### 9.2 API Changes
 
 * We may modify the API with reasonable notice
 * Breaking changes will be communicated in advance when possible
 * We are not liable for issues caused by API changes
 
-## 9. Service Availability
+## 10. Service Availability
 
-### 9.1 Uptime
+### 10.1 Uptime
 
 * We strive to maintain high availability but do not guarantee uninterrupted access
 * The Service may be temporarily unavailable for maintenance
 * We will provide notice of planned maintenance when feasible
 
-### 9.2 Service Changes
+### 10.2 Service Changes
 
 * We may modify, suspend, or discontinue features at any time
 * We will provide reasonable notice for significant changes
@@ -330,7 +369,7 @@ TO THE MAXIMUM EXTENT PERMITTED BY LAW:
 * YOU ARE RESPONSIBLE FOR MAINTAINING YOUR OWN BACKUPS
 * YOU ARE RESPONSIBLE FOR COMPLIANCE WITH DATA PROTECTION LAWS AS THE DATA CONTROLLER
 
-## 10. Indemnification
+## 12. Indemnification
 
 You agree to indemnify and hold harmless Eatyourpeas Ltd (trading as CheckTick), its operators, and contributors from any claims, damages, losses, or expenses (including legal fees) arising from:
 
@@ -345,7 +384,7 @@ You agree to indemnify and hold harmless Eatyourpeas Ltd (trading as CheckTick),
 * Your failure to respond to data subject rights requests
 * Claims by survey respondents arising from your unlawful processing
 
-## 11. Dispute Resolution
+## 13. Dispute Resolution
 
 ### 12.1 Governing Law
 
@@ -359,7 +398,7 @@ Any disputes shall be subject to the exclusive jurisdiction of the courts of Eng
 
 We encourage you to contact us first to resolve any disputes informally.
 
-## 12. General Terms
+## 14. General Terms
 
 ### 13.1 Entire Agreement
 
@@ -381,7 +420,7 @@ You may not assign these Terms without our consent. We may assign these Terms to
 
 We are not liable for delays or failures caused by events beyond our reasonable control.
 
-## 13. Changes to Terms
+## 15. Changes to Terms
 
 We may update these Terms at any time. We will:
 
@@ -391,13 +430,13 @@ We may update these Terms at any time. We will:
 
 Continued use of the Service after changes constitutes acceptance of the updated Terms.
 
-## 14. Contact
+## 16. Contact
 
 For questions about these Terms, please contact us:
 
-* **Email**: support@checktick.com (or your configured support email)
-* **GitHub Issues**: https://github.com/eatyourpeas/checktick/issues
-* **Documentation**: https://checktick.com/docs/
+* **Email**: support@checktick.uk
+* **GitHub Issues**: https://github.com/eatyourpeas-ltd/checktick/issues
+* **Documentation**: https://checktick.uk/docs/
 
 ---
 

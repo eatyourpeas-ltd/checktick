@@ -661,7 +661,10 @@ class TestCompleteSignupPaidTierRedirect:
         session.save()
         return user
 
-    @pytest.mark.parametrize("tier", ["pro", "team_small", "team_medium", "team_large"])
+    @pytest.mark.parametrize(
+        "tier",
+        ["project", "pro", "team_small", "team_medium", "team_large"],
+    )
     def test_paid_tier_redirects_to_pricing_checkout(self, client, tier):
         self._start_signup_session(client)
 

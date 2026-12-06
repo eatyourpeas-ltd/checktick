@@ -396,9 +396,9 @@ class Team(models.Model):
 
     class Size(models.TextChoices):
         SMALL = "small", "Small (5 users)"
-        MEDIUM = "medium", "Medium (10 users)"
-        LARGE = "large", "Large (20 users)"
-        CUSTOM = "custom", "Custom (>20 users)"
+        MEDIUM = "medium", "Medium (15 users)"
+        LARGE = "large", "Large (50 users)"
+        CUSTOM = "custom", "Custom (>50 users)"
 
     name = models.CharField(max_length=255)
     owner = models.ForeignKey(
@@ -422,7 +422,7 @@ class Team(models.Model):
     custom_max_members = models.PositiveIntegerField(
         null=True,
         blank=True,
-        help_text="Maximum members for custom-sized teams (>20 users)",
+        help_text="Maximum members for custom-sized teams (>50 users)",
     )
     max_surveys = models.PositiveIntegerField(
         default=50, help_text="Maximum number of surveys this team can create"
@@ -453,11 +453,11 @@ class Team(models.Model):
     def max_members(self) -> int:
         """Get maximum member count based on size tier."""
         if self.size == self.Size.CUSTOM:
-            return self.custom_max_members or 20
+            return self.custom_max_members or 50
         return {
             self.Size.SMALL: 5,
-            self.Size.MEDIUM: 10,
-            self.Size.LARGE: 20,
+            self.Size.MEDIUM: 15,
+            self.Size.LARGE: 50,
         }.get(self.size, 5)
 
     def current_member_count(self) -> int:
@@ -1122,6 +1122,16 @@ class Survey(models.Model):
         default=False,
         help_text="True if this survey was auto-closed by a tier downgrade "
         "(not by a user action). Re-opened on re-subscription.",
+    )
+
+    # Project pass: the account's single designated premium survey. While the
+    # pass is active this survey may use patient-data templates and any
+    # layout; the owner's other surveys follow free-tier rules. See
+    # docs/account-tiers-implementation.md (Project tier).
+    is_project_premium = models.BooleanField(
+        default=False,
+        help_text="True if this is the account's designated Project pass "
+        "premium survey (one per owner).",
     )
 
     # Retention

@@ -71,7 +71,12 @@ class TestSwitchBillingCycle:
         assert response.status_code == 302
         assert cancelled["subscription_id"] == "SUB_EXISTING_MONTHLY"
         assert created["interval_unit"] == "yearly"
-        assert created["amount"] == 23040  # £230.40 inc VAT annual Pro
+        from checktick_app.core.pricing import get_tier_amounts
+
+        assert (
+            created["amount"]
+            == get_tier_amounts("pro", billing_cycle="annual")["amount"]
+        )
 
         pro_user_monthly.profile.refresh_from_db()
         assert pro_user_monthly.profile.payment_subscription_id == "SUB_NEW_ANNUAL"
@@ -104,7 +109,9 @@ class TestSwitchBillingCycle:
 
         assert response.status_code == 302
         assert created["interval_unit"] == "monthly"
-        assert created["amount"] == 2400  # £24 inc VAT monthly Pro
+        from checktick_app.core.pricing import get_tier_amounts
+
+        assert created["amount"] == get_tier_amounts("pro")["amount"]
 
         pro_user_monthly.profile.refresh_from_db()
         assert pro_user_monthly.profile.last_checkout_billing_cycle == "monthly"

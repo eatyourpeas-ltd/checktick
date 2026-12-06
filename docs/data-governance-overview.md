@@ -208,7 +208,7 @@ If you have questions about data governance:
 
 2. **Contact your organisation's data protection officer** (if designated)
 
-3. **For technical issues:** [GitHub Issues](https://github.com/eatyourpeas/checktick/issues)
+3. **For technical issues:** [GitHub Issues](https://github.com/eatyourpeas-ltd/checktick/issues)
 
 4. **For security concerns:** Contact your organisation administrator immediately
 

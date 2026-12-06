@@ -31,22 +31,22 @@ class TestOrganisationBillingCycle:
         """Annual per-seat amount = monthly × 12 × (1 - discount)."""
         from checktick_app.core.pricing import compute_annual_amount
 
-        # £20/month per seat, 20% annual discount
+        # £20/month per seat, 16.6667% annual discount
         monthly_per_seat_pence = 2000
         annual = compute_annual_amount(monthly_per_seat_pence)
-        # £20 × 12 × 0.80 = £192
-        assert annual == 19200
+        # £20 × 12 × (1 - 16.6667%) = £200
+        assert annual == 20000
 
     @pytest.mark.django_db
     def test_organization_annual_flat_rate_amount(self, db):
         """Annual flat-rate amount = monthly × 12 × (1 - discount)."""
         from checktick_app.core.pricing import compute_annual_amount
 
-        # £500/month flat rate, 20% annual discount
+        # £500/month flat rate, 16.6667% annual discount
         monthly_flat_pence = 50000
         annual = compute_annual_amount(monthly_flat_pence)
-        # £500 × 12 × 0.80 = £4,800
-        assert annual == 480000
+        # £500 × 12 × (1 - 16.6667%) = £5,000
+        assert annual == 500000
 
     @pytest.mark.django_db
     def test_organization_monthly_amount_unchanged(self, db):

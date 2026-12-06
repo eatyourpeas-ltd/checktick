@@ -97,6 +97,41 @@ TIER_LIMITS_CONFIG = {
         allowed_layouts=["linear"],  # Free tier: linear only
         support_level="community",
     ),
+    "project": TierLimits(
+        # Project pass: £49 one-off for 6 months. One designated premium
+        # survey (Survey.is_project_premium) may use patient-data templates
+        # and any layout; the owner's other surveys follow free-tier rules.
+        # The per-survey fence is enforced in check_patient_data_permission /
+        # check_layout_permission via the optional ``survey`` argument.
+        max_surveys=4,  # 1 premium + the free tier's 3
+        can_add_editors=False,
+        can_add_viewers=False,
+        max_collaborators_per_survey=0,
+        can_create_teams=False,
+        max_team_members=None,
+        can_create_organizations=False,
+        can_create_sub_organizations=False,
+        max_organization_members=None,
+        can_customize_branding=False,
+        can_use_custom_domain=False,
+        can_white_label=False,
+        can_use_api=True,  # Basic API access (same as free)
+        can_export_data=True,
+        can_use_webhooks=False,
+        can_collect_patient_data=True,  # premium survey only (per-survey gate)
+        can_create_datasets=False,
+        allowed_layouts=[
+            "linear",
+            "section_menu",
+            "rct",
+            "guided",
+            "staged",
+            "matrix",
+            "delphi",
+            "diary",
+        ],  # premium survey only (per-survey gate)
+        support_level="email",
+    ),
     "pro": TierLimits(
         max_surveys=None,  # Unlimited
         can_add_editors=True,
@@ -163,7 +198,7 @@ TIER_LIMITS_CONFIG = {
         can_add_viewers=True,
         max_collaborators_per_survey=None,  # Unlimited within team
         can_create_teams=True,
-        max_team_members=10,
+        max_team_members=15,
         can_create_organizations=False,
         can_create_sub_organizations=False,
         max_organization_members=None,
@@ -193,7 +228,7 @@ TIER_LIMITS_CONFIG = {
         can_add_viewers=True,
         max_collaborators_per_survey=None,  # Unlimited within team
         can_create_teams=True,
-        max_team_members=20,
+        max_team_members=50,
         can_create_organizations=False,
         can_create_sub_organizations=False,
         max_organization_members=None,
@@ -496,11 +531,42 @@ def check_webhook_permission(user) -> tuple[bool, str]:
     return True, ""
 
 
-def check_patient_data_permission(user) -> tuple[bool, str]:
+def _is_project_premium_survey(user, survey) -> bool:
+    """True if ``survey`` is (or becomes) the user's Project premium survey.
+
+    For an active Project pass with no designated premium survey yet, the
+    first survey the owner uses a premium feature on (patient-data template,
+    non-linear layout, address lookup) is auto-designated. This avoids a
+    separate designation UI while keeping exactly one premium survey per
+    account. Returns False for non-project tiers or lapsed passes.
+    """
+    if survey is None:
+        return False
+    from checktick_app.surveys.models import Survey
+
+    profile = user.profile
+    if profile.get_effective_tier() != "project":
+        return False
+    if not profile.has_active_project_pass:
+        return False
+    if survey.is_project_premium and survey.owner_id == user.id:
+        return True
+    if Survey.objects.filter(owner=user, is_project_premium=True).exists():
+        return False
+    # Auto-designate the first survey a premium feature is used on.
+    survey.is_project_premium = True
+    survey.save(update_fields=["is_project_premium"])
+    return True
+
+
+def check_patient_data_permission(user, survey=None) -> tuple[bool, str]:
     """Check if user can collect patient data in surveys.
 
     Args:
         user: User object with profile
+        survey: Optional Survey the template would be added to. Required for
+            Project tier accounts, whose single premium survey is the only
+            one allowed to collect patient data.
 
     Returns:
         (can_collect, reason) - Boolean and error message if not allowed
@@ -526,16 +592,27 @@ def check_patient_data_permission(user) -> tuple[bool, str]:
             "access to specialized patient data templates."
         )
 
+    if effective_tier == "project" and not _is_project_premium_survey(user, survey):
+        return False, (
+            "Your Project pass covers patient-data collection on your single "
+            "premium survey only. Upgrade to Pro "
+            f"({_tier_price_pounds('pro')}/mo) to collect patient data on "
+            "every survey."
+        )
+
     return True, ""
 
 
-def check_layout_permission(user, layout: str) -> tuple[bool, str]:
+def check_layout_permission(user, layout: str, survey=None) -> tuple[bool, str]:
     """Check if user's tier allows a specific survey layout.
 
     Args:
         user: User object with profile
         layout: Survey.Layout value ("linear", "section_menu", "rct",
             "guided", "staged", "matrix", "delphi", "diary")
+        survey: Optional Survey the layout would be applied to. Required for
+            Project tier accounts, whose single premium survey is the only
+            one allowed to use non-linear layouts.
 
     Returns:
         (can_use, reason) - Boolean and error message if not allowed
@@ -553,19 +630,72 @@ def check_layout_permission(user, layout: str) -> tuple[bool, str]:
             "to use advanced survey layouts."
         )
 
+    if effective_tier == "project" and layout != "linear":
+        if not _is_project_premium_survey(user, survey):
+            return False, (
+                "Your Project pass covers advanced layouts on your single "
+                "premium survey only. Upgrade to Pro "
+                f"({_tier_price_pounds('pro')}/mo) to use every layout on "
+                "every survey."
+            )
+
     return True, ""
 
 
-def get_allowed_layouts(user) -> list[str]:
+def get_allowed_layouts(user, survey=None) -> list[str]:
     """Return the list of layout names the user's tier allows.
 
-    Convenience wrapper for templates.
+    Convenience wrapper for templates. For Project tier accounts the full
+    set is only returned when ``survey`` is the account's premium survey;
+    otherwise linear only.
     """
     if not hasattr(user, "profile"):
         return ["linear"]
     effective_tier = user.profile.get_effective_tier()
     limits = get_tier_limits(effective_tier)
+    if effective_tier == "project" and not _is_project_premium_survey(user, survey):
+        return ["linear"]
     return limits.allowed_layouts
+
+
+def check_address_lookup_permission(user, survey=None) -> tuple[bool, str]:
+    """Check if the survey owner's tier allows postcode address lookup.
+
+    Address lookup uses the charged OS Places API, so it is gated to paid
+    tiers. Project tier accounts may use it only on their premium survey.
+
+    Args:
+        user: The survey owner (not the respondent).
+        survey: Optional Survey the lookup would run against.
+
+    Returns:
+        (allowed, reason) - Boolean and error message if not allowed.
+    """
+    if not hasattr(user, "profile"):
+        return False, "User profile not found"
+
+    effective_tier = user.profile.get_effective_tier()
+    limits = get_tier_limits(effective_tier)
+
+    if effective_tier == "project":
+        if _is_project_premium_survey(user, survey):
+            return True, ""
+        return False, (
+            "Address lookup is available on your Project premium survey only. "
+            f"Upgrade to Pro ({_tier_price_pounds('pro')}/mo) to use it on "
+            "every survey."
+        )
+
+    if not limits.can_collect_patient_data:
+        # Free tier (and any tier without paid features) does not include
+        # the charged OS Places lookup.
+        return False, (
+            "Address lookup requires a paid subscription. "
+            f"Upgrade to Pro ({_tier_price_pounds('pro')}/mo) or higher. "
+            "Respondents can still enter addresses manually."
+        )
+
+    return True, ""
 
 
 def check_dataset_creation_permission(user) -> tuple[bool, str]:

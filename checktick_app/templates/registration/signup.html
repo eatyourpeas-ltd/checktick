@@ -55,7 +55,7 @@
             </label>
             <span class="text-sm font-medium" id="signup-billing-label-annual">
               {% trans 'Annual' %}
-              <span class="badge badge-success badge-sm">{% blocktrans with discount=annual_discount_percent %}Save {{ discount }}%{% endblocktrans %}</span>
+              <span class="badge badge-success badge-sm">{% trans '2 months free' %}</span>
             </span>
           </div>
           {% endif %}
@@ -92,6 +92,23 @@
                 <p class="text-sm text-base-content/70">
                   {% trans 'Unlimited surveys, collaboration' %}
                 </p>
+              </div>
+            </label>
+
+            {# Project Pass (one-off) #}
+            <label class="label cursor-pointer justify-start gap-3 p-4 border border-base-300 rounded-lg hover:border-primary break-words">
+              <input type="radio" name="selected_tier" value="project" class="radio radio-primary shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="label-text font-semibold">{% trans 'PROJECT' %}</span>
+                  <span class="badge badge-sm badge-secondary">{{ tier_display.project }} {% trans 'one-off' %}</span>
+                </div>
+                <p class="text-sm text-base-content/70">
+                  {% trans '1 premium survey, patient data, all layouts, 6 months' %}
+                </p>
+                {% if project_saving_percent %}
+                <p class="mt-1"><span class="badge badge-success badge-sm">{% blocktrans with saving=project_saving_percent %}{{ saving }}% cheaper than 6 months of Pro{% endblocktrans %}</span></p>
+                {% endif %}
               </div>
             </label>
 
@@ -137,7 +154,7 @@
                 <p class="text-sm text-base-content/70 mb-2">
                   {% trans 'Unlimited members, webhooks, priority support' %}
                 </p>
-                <a href="mailto:hello@checktick.com?subject=Organisation%20Plan%20Enquiry" class="btn btn-sm btn-secondary w-full">{% trans 'Contact Sales' %}</a>
+                <a href="mailto:hello@checktick.uk?subject=Organisation%20Plan%20Enquiry" class="btn btn-sm btn-secondary w-full">{% trans 'Contact Sales' %}</a>
               </div>
             </div>
 
@@ -151,7 +168,7 @@
                 <p class="text-sm text-base-content/70 mb-2">
                   {% trans 'Custom branding, SSO, dedicated support' %}
                 </p>
-                <a href="mailto:hello@checktick.com?subject=Enterprise%20Plan%20Enquiry" class="btn btn-sm btn-secondary w-full">{% trans 'Contact Sales' %}</a>
+                <a href="mailto:hello@checktick.uk?subject=Enterprise%20Plan%20Enquiry" class="btn btn-sm btn-secondary w-full">{% trans 'Contact Sales' %}</a>
               </div>
             </div>
           </div>
