@@ -14,11 +14,11 @@ CheckTick offers the following account tiers: **FREE**, **PRO**, **PROJECT** (on
 
 | Feature | FREE | PRO | PROJECT | TEAM (S/M/L) | ORGANISATION | ENTERPRISE |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Pricing** | Free | £24/month | £49 one-off | From £25/month | Bespoke | Contact sales |
+| **Pricing** | Free | £24/month | £49 one-off | From £120/month | Bespoke | Contact sales |
 | **Active Surveys** | 3 | Unlimited | 4 (1 premium + 3 free) | 50 | Unlimited | Unlimited |
 | **Survey Responses** | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited |
-| **Survey Layouts** | Linear only | All 7 layouts | All 7 layouts (premium survey only) | All 7 layouts | All 7 layouts | All 7 layouts |
-| **Team Members** | 1 | 1 | 1 | 5/10/20 | Unlimited | Unlimited |
+| **Survey Layouts** | Linear only | All 8 layouts | All 8 layouts (premium survey only) | All 8 layouts | All 8 layouts | All 8 layouts |
+| **Team Members** | 1 | 1 | 1 | 5/15/50 | Unlimited | Unlimited |
 | **Team Collaboration** | ✗ | ✗ | ✗ | Full | Full | Full |
 | **Encryption** | Self-managed | Self-managed | Self-managed | Team-managed | Organisation-managed | Organisation-managed |
 | **Role-Based Access** | ✗ | ✗ | ✗ | Admin/Creator/Viewer | Admin/Creator/Viewer | Full + Data Custodian |
@@ -93,7 +93,7 @@ CheckTick offers the following account tiers: **FREE**, **PRO**, **PROJECT** (on
 - **Key management:** You manage encryption keys yourself
 - **Recovery:** Platform-assisted recovery available
 - **Collaboration:** Individual account (no team features)
-- **Cost:** £5/month
+- **Cost:** £24/month
 
 ## 🧪 - PROJECT Tier (one-off pass)
 
@@ -106,7 +106,7 @@ CheckTick offers the following account tiers: **FREE**, **PRO**, **PROJECT** (on
 
 ***Survey Limits:***
 
-- **One designated "premium survey"** (one per account) with patient-data templates and **all 7 layouts** (section menu, RCT, guided, staged, matrix, Delphi, diary)
+- **One designated "premium survey"** (one per account) with patient-data templates and **all 8 layouts** (linear, section menu, RCT, guided, staged, matrix, Delphi, diary)
 - Plus the normal free allowance: **3 more surveys**, linear layout only, no patient data — **4 active surveys in total**
 - Unlimited responses
 
@@ -139,7 +139,7 @@ CheckTick offers the following account tiers: **FREE**, **PRO**, **PROJECT** (on
 
 **Best for:** Small collaboration groups, departments, research teams
 
-Teams provide collaboration features for groups of 5-20 users. Teams can be standalone (own billing) or hosted within an Organisation (organisation manages billing).
+Teams provide collaboration features for groups of 5-50 users. Teams can be standalone (own billing) or hosted within an Organisation (organisation manages billing).
 
 ### Team Small (5 users)
 
@@ -157,14 +157,14 @@ Teams provide collaboration features for groups of 5-20 users. Teams can be stan
 - Shared survey access within team
 - Team-level encryption key management
 
-***Cost:*** £25/month
+***Cost:*** £120/month
 
-### Team Medium (10 users)
+### Team Medium (15 users)
 
 ***Limits:***
 
 - **50 active surveys**
-- **10 team members maximum**
+- **15 team members maximum**
 - Unlimited responses per survey
 
 ***Features:***
@@ -172,14 +172,14 @@ Teams provide collaboration features for groups of 5-20 users. Teams can be stan
 - Everything in Team Small
 - Larger team capacity
 
-***Cost:*** £50/month
+***Cost:*** £360/month
 
-### Team Large (20 users)
+### Team Large (50 users)
 
 ***Limits:***
 
 - **50 active surveys**
-- **20 team members maximum**
+- **50 team members maximum**
 - Unlimited responses per survey
 
 ***Features:***
@@ -187,11 +187,11 @@ Teams provide collaboration features for groups of 5-20 users. Teams can be stan
 - Everything in Team Medium
 - Larger team capacity
 
-***Cost:*** £100/month
+***Cost:*** £1,200/month
 
-### Team Custom (>20 users)
+### Team Custom (>50 users)
 
-For teams requiring more than 20 members, contact us for a custom quote.
+For teams requiring more than 50 members, contact us for a custom quote.
 
 ***Team Roles:***
 
@@ -335,7 +335,7 @@ When running CheckTick in self-hosted mode (with `SELF_HOSTED=true` in settings)
 
 ### Choose TEAM Tier If
 
-- You work with a small group (5-20 people)
+- You work with a group of 5-50 people
 - You need role-based access within your team
 - You want team admin recovery of encryption keys
 - You need up to 50 surveys for your team
@@ -343,10 +343,10 @@ When running CheckTick in self-hosted mode (with `SELF_HOSTED=true` in settings)
 
 **Which Team size?**
 
-- **Small (5 users, £25/mo)**: Small departments, pilot projects
-- **Medium (10 users, £50/mo)**: Medium-sized teams, research groups
-- **Large (20 users, £100/mo)**: Larger departments, multi-site projects
-- **Custom (>20 users)**: Contact for quote
+- **Small (5 users, £120/mo)**: Small departments, pilot projects
+- **Medium (15 users, £360/mo)**: Medium-sized teams, research groups
+- **Large (50 users, £1,200/mo)**: Larger departments, multi-site projects
+- **Custom (>50 users)**: Contact for quote
 
 **Example use cases:**
 
@@ -465,7 +465,7 @@ You can upgrade from one tier to another as your needs grow:
 
 ### FREE → PROJECT (one-off pass)
 
-- Adds one designated "premium survey" with patient-data templates and all 7 layouts, for 6 months (183 days)
+- Adds one designated "premium survey" with patient-data templates and all 8 layouts, for 6 months (183 days)
 - Your other surveys keep the free allowance (3 surveys, linear layout only)
 - One-off £49 payment (inc VAT) via Direct Debit — no subscription, no auto-renewal
 - Activation happens when the payment is confirmed, which for Direct Debit one-offs can take several working days

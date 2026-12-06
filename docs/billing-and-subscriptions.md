@@ -82,7 +82,7 @@ Organisation and Enterprise pricing remain bespoke.
 **Project (one-off pass)**
 
 - £49 one-off payment (inc VAT), £40.83 (ex VAT)
-- One designated "premium survey" with patient-data templates and all 7 layouts
+- One designated "premium survey" with patient-data templates and all 8 layouts
 - Plus the normal free allowance: 3 more surveys, linear layout only (4 active surveys total)
 - Runs for 6 months (183 days) from payment confirmation — no auto-renewal
 - One pass per account per rolling 12 months
@@ -160,7 +160,6 @@ The Project tier is a **one-off purchase** rather than a subscription, aimed at 
 
 - The £49 (inc VAT) price is collected as a single Direct Debit payment (`PaymentClient.create_payment`) against a mandate set up through the existing redirect flow.
 - Activation happens on the payment provider's `payments.confirmed` webhook, which calls `UserProfile.activate_project_pass()`. Direct Debit one-off payments can take several working days to confirm, so the UI sets expectations accordingly — premium features are not available the instant you return to CheckTick.
-- One pass per account per rolling 12 months, enforced at checkout (`billing.project_pass_eligible`, which checks confirmed project-pass payments from the last `PROJECT_PASS_REPEAT_WINDOW_DAYS` days, default 365). If you try to buy a second project within the window, you are steered towards annual Pro.
 
 **Expiry and lapse:**
 

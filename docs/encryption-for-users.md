@@ -72,14 +72,15 @@ This ensures all data collected through CheckTick is secure, regardless of subsc
 
 The **Patient Details (encrypted)** template is a paid feature designed for NHS number, clinical data, and patient identifiers. While ALL surveys are encrypted on the Free tier, specialized patient data templates require a paid subscription.
 
-To collect patient-identifiable data using the patient data templates, upgrade to Pro (£5/month) or higher.
+To collect patient-identifiable data using the patient data templates, upgrade to Pro (£24/month) or higher.
 
 ### Upgrade Path
 
 When you're ready to collect patient data or need more features:
 
-- **Pro (£5/mo)**: Unlimited surveys, encrypted patient data, collaboration
-- **Team (from £25/mo)**: Team collaboration, SSO, admin recovery
+- **Project (£49 one-off)**: One premium survey with patient data and all layouts for 6 months — no subscription
+- **Pro (£24/mo)**: Unlimited surveys, encrypted patient data, custom datasets
+- **Team (from £120/mo)**: Team collaboration and admin recovery
 - **Organisation**: Custom pricing, hierarchical management
 
 ---

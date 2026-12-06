@@ -136,7 +136,8 @@ The PROJECT tier is a one-off purchase rather than a subscription:
 * There is **no auto-renewal**; the pass is not billed again automatically
 * The pass is limited to one per account per rolling 12 months
 * Access to premium features ends 6 months after payment
-* For 90 days after access ends, the premium survey is read-only (closed) and export remains available, giving you a grace period to renew or upgrade and restore full access
+* Access to premium features ends 6 months after payment; the premium survey is then closed (read-only) with export always available
+* For 90 days after access ends, you can buy a new pass or upgrade to restore full access — auto-closed surveys reopen
 * After the 90-day grace period, the account reverts to FREE tier; survey data is retained in read-only form and remains exportable — it is not deleted
 * All fees are non-refundable except as stated in our Refund Policy, including the 14-day consumer right to cancel that applies to initial purchases
 
