@@ -567,6 +567,16 @@ All custodian actions are logged:
 
 ---
 
+### Special Case: Surveys Auto-Closed by a Downgrade or Lapse
+
+When a subscription or Project pass lapses, CheckTick auto-closes surveys that the new tier does not permit (for example, a lapsed pass's premium survey). These closures start the retention clock:
+
+- The survey is closed read-only with export always available, and a deletion date is set **90 days** after closure.
+- The retention service issues the standard deletion warnings (1 month, 1 week, 1 day) before the window ends.
+- If the account is renewed or upgraded inside the window, the survey reopens and the scheduled deletion is cancelled.
+- If the account stays lapsed, the survey is soft-deleted at the window end and hard-deleted after the standard 30-day grace (including cryptographic key erasure).
+- Recovery during the grace period follows the normal owner-recovery path.
+
 ## 4. Other Special Cases
 
 ### 4.1 Survey Creator Becomes Data Custodian

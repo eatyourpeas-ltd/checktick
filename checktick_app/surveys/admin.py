@@ -1,7 +1,17 @@
+from datetime import timedelta
+from decimal import Decimal
+import logging
+
 from django.conf import settings
 from django.contrib import admin, messages
+from django.shortcuts import redirect, render
+from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
+
+from checktick_app.core.email_utils import send_organisation_invoice_email
+from checktick_app.core.models import Payment
+from checktick_app.core.pricing import compute_annual_amount
 
 from .models import (
     CollectionDefinition,
@@ -32,6 +42,8 @@ from .models import (
     SurveyQuestion,
     SurveyResponse,
 )
+
+logger = logging.getLogger(__name__)
 
 
 @admin.register(DataSet)
@@ -307,7 +319,13 @@ class OrganizationAdmin(admin.ModelAdmin):
         (
             None,
             {
-                "fields": ("name", "owner", "is_active"),
+                "fields": (
+                    "name",
+                    "owner",
+                    "is_active",
+                    "allow_rater_unmasking",
+                ),
+                "description": "'Allow rater unmasking' is the Responsible Officer's opt-in for appraisal: it permits a colleague rater's identity to be disclosed via a co-signed exception review. Leave it off (default) unless the RO has explicitly chosen otherwise.",
             },
         ),
         (
@@ -385,9 +403,246 @@ class OrganizationAdmin(admin.ModelAdmin):
     actions = [
         "generate_checkout_links",
         "send_checkout_emails",
+        "complete_setup_invoiced",
         "mark_active",
         "mark_inactive",
     ]
+
+    def get_urls(self):
+        """Register the intermediate confirmation page for the invoiced-setup
+        action."""
+        urls = super().get_urls()
+        custom = [
+            path(
+                "activate-invoiced/",
+                self.admin_site.admin_view(self._invoiced_setup_view),
+                name="surveys_organization_activate-invoiced",
+            ),
+        ]
+        return custom + urls
+
+    def annual_amount_ex_vat_pence(self, org):
+        """Derive the annual ex-VAT pence amount from the organisation's
+        billing terms, or None when it cannot be computed (e.g. INVOICE type
+        with no per-seat/flat-rate prices set)."""
+        if org.billing_type == Organization.BillingType.PER_SEAT and org.price_per_seat:
+            # Before onboarding there are no members yet, so quote on the
+            # contracted seats rather than the current membership count.
+            seats = org.current_seats or (org.max_seats or 0)
+            monthly_pence = int(org.price_per_seat * seats * 100)
+        else:
+            monthly = org.monthly_cost
+            if monthly is None:
+                return None
+            monthly_pence = int(monthly * 100)
+        if monthly_pence == 0:
+            return None
+        if org.billing_cycle == "annual":
+            return compute_annual_amount(monthly_pence)
+        return monthly_pence
+
+    @admin.action(description="Complete setup — invoiced (record payment & activate)")
+    def complete_setup_invoiced(self, request, queryset):
+        """Send admin to a confirmation page that records a manual (invoice)
+        payment and activates the selected organisations without GoCardless.
+
+        For organisations that are quoted by invoice and pay by BACS/cheque,
+        there is no mandate, so the GoCardless checkout flow cannot be used.
+        Instead: send the invoice outside the platform, and run this action
+        once the payment clears."""
+        ids = [
+            str(org.id)
+            for org in queryset
+            if not org.setup_completed_at and org.is_active
+        ]
+        if not ids:
+            messages.warning(
+                request,
+                "No organisations selected for invoiced setup "
+                "(already set up or inactive).",
+            )
+            return None
+        url = reverse("admin:surveys_organization_activate-invoiced")
+        return redirect(f"{url}?ids={'+'.join(ids)}")
+
+    def _pending_org_payment(self, org):
+        """The organisation's recorded-but-unpaid manual invoice, if any."""
+        return (
+            Payment.objects.filter(
+                tier="organization",
+                payment_provider="manual",
+                status=Payment.PaymentStatus.PENDING,
+                customer_email=org.billing_contact_email,
+            )
+            .order_by("-invoice_date")
+            .first()
+        )
+
+    def _parse_amount(self, raw):
+        """Parse a pounds amount from the form, or None if invalid."""
+        try:
+            pounds = float(raw.strip())
+            if pounds <= 0:
+                raise ValueError
+        except (ValueError, AttributeError):
+            return None
+        return round(pounds * 100)
+
+    def _amounts(self, amount_ex_vat):
+        """(vat, inc) pence for an ex-VAT pence amount."""
+        vat_rate = float(getattr(settings, "VAT_RATE", 0.20))
+        vat_amount = round(amount_ex_vat * vat_rate)
+        return vat_amount, amount_ex_vat + vat_amount
+
+    def _invoiced_setup_view(self, request):
+        """Intermediate confirmation form: record the annual invoice amount
+        (ex VAT) for each selected organisation, then create a confirmed
+        manual Payment and complete setup."""
+        ids = [int(x) for x in request.GET.get("ids", "").split("+") if x]
+        orgs = Organization.objects.filter(id__in=ids, setup_completed_at=None)
+        if not orgs:
+            messages.error(request, "No pending organisations selected.")
+            return redirect("admin:surveys_organization_changelist")
+
+        if request.method == "POST":
+            mode = request.POST.get("mode", "confirm")
+            completed = []
+            skipped = []
+            today = timezone.now().date()
+            for org in orgs:
+                amount_ex_vat = self._parse_amount(
+                    request.POST.get(f"amount_{org.id}", "")
+                )
+                if amount_ex_vat is None:
+                    skipped.append(f"{org.name}: invalid amount")
+                    continue
+
+                if not org.billing_contact_email:
+                    skipped.append(f"{org.name}: no billing contact email")
+                    continue
+
+                vat_rate = float(getattr(settings, "VAT_RATE", 0.20))
+                vat_rate_decimal = Decimal(str(vat_rate))
+                vat_amount, amount_inc_vat = self._amounts(amount_ex_vat)
+                pending = self._pending_org_payment(org)
+
+                if mode == "invoice":
+                    # Issue (or re-issue) the invoice: record the agreed
+                    # amount as a PENDING payment and email it.
+                    if pending:
+                        pending.amount_ex_vat = amount_ex_vat
+                        pending.vat_amount = vat_amount
+                        pending.amount_inc_vat = amount_inc_vat
+                        pending.vat_rate = vat_rate_decimal
+                        pending.invoice_date = today
+                        pending.save()
+                    else:
+                        pending = Payment.objects.create(
+                            user=org.owner,
+                            invoice_number=Payment.generate_invoice_number(),
+                            invoice_date=today,
+                            payment_provider="manual",
+                            tier="organization",
+                            billing_period_start=today,
+                            billing_period_end=today + timedelta(days=365),
+                            billing_cycle=org.billing_cycle,
+                            amount_ex_vat=amount_ex_vat,
+                            vat_amount=vat_amount,
+                            amount_inc_vat=amount_inc_vat,
+                            vat_rate=vat_rate_decimal,
+                            customer_email=org.billing_contact_email,
+                            customer_name=org.name,
+                            status=Payment.PaymentStatus.PENDING,
+                        )
+                    try:
+                        send_organisation_invoice_email(org, pending)
+                    except Exception as e:
+                        logger.error(
+                            f"Failed to send invoice email for " f"{org.name}: {e}"
+                        )
+                        skipped.append(f"{org.name}: invoice email failed")
+                        continue
+                    if (
+                        org.subscription_status
+                        != Organization.SubscriptionStatus.QUOTE_SENT
+                    ):
+                        org.subscription_status = (
+                            Organization.SubscriptionStatus.QUOTE_SENT
+                        )
+                        org.save(update_fields=["subscription_status", "updated_at"])
+                    completed.append(f"{org.name} (invoice {pending.invoice_number})")
+                else:
+                    # Payment has cleared: confirm the invoice (if one was
+                    # issued) or record the payment, then activate.
+                    if pending:
+                        pending.amount_ex_vat = amount_ex_vat
+                        pending.vat_amount = vat_amount
+                        pending.amount_inc_vat = amount_inc_vat
+                        pending.vat_rate = vat_rate_decimal
+                        pending.status = Payment.PaymentStatus.CONFIRMED
+                        pending.confirmed_at = timezone.now()
+                        pending.save()
+                    else:
+                        Payment.objects.create(
+                            user=org.owner,
+                            invoice_number=Payment.generate_invoice_number(),
+                            invoice_date=today,
+                            payment_provider="manual",
+                            tier="organization",
+                            billing_period_start=today,
+                            billing_period_end=today + timedelta(days=365),
+                            billing_cycle=org.billing_cycle,
+                            amount_ex_vat=amount_ex_vat,
+                            vat_amount=vat_amount,
+                            amount_inc_vat=amount_inc_vat,
+                            vat_rate=vat_rate_decimal,
+                            customer_email=org.billing_contact_email,
+                            customer_name=org.name,
+                            status=Payment.PaymentStatus.CONFIRMED,
+                            confirmed_at=timezone.now(),
+                        )
+                    org.complete_setup()
+                    completed.append(org.name)
+
+            if completed:
+                if mode == "invoice":
+                    messages.success(
+                        request,
+                        "Invoice sent to " + ", ".join(completed) + "."
+                        " When payment clears, run 'Complete setup — invoiced'"
+                        " again to confirm and activate.",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        "Activated " + ", ".join(completed) + " — manual Payment "
+                        "recorded (invoice/VAT) and setup marked complete.",
+                    )
+            for err in skipped:
+                messages.warning(request, err)
+            return redirect("admin:surveys_organization_changelist")
+
+        # GET: render confirmation form with pre-filled amounts
+        rows = []
+        for org in orgs:
+            derived = self.annual_amount_ex_vat_pence(org)
+            rows.append(
+                {
+                    "org": org,
+                    "prefill": (f"{derived / 100:.2f}" if derived is not None else ""),
+                    "derivable": derived is not None,
+                    "billing_cycle": org.billing_cycle,
+                }
+            )
+        return render(
+            request,
+            "surveys/admin/organisation_invoiced_setup.html",
+            {
+                **self.admin_site.each_context(request),
+                "title": "Complete setup — invoiced",
+                "rows": rows,
+            },
+        )
 
     def seats_display(self, obj):
         """Display current/max seats."""
@@ -595,7 +850,11 @@ class OrganizationAdmin(admin.ModelAdmin):
 
         if getattr(settings, "SELF_HOSTED", False):
             # Remove billing-related actions
-            billing_actions = {"generate_checkout_links", "send_checkout_emails"}
+            billing_actions = {
+                "generate_checkout_links",
+                "send_checkout_emails",
+                "complete_setup_invoiced",
+            }
             for action in billing_actions:
                 if action in actions:
                     del actions[action]

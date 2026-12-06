@@ -1202,6 +1202,79 @@ def send_project_pass_activated_email(user) -> bool:
     )
 
 
+def send_organisation_invoice_email(organisation, payment) -> bool:
+    """Send a branded VAT invoice email for an organisation's annual payment.
+
+    Used for invoice-billed organisations (appraisal customers): the platform
+    admin records the agreed amount as a pending ``Payment`` and this email
+    delivers the invoice to the billing contact. When the payment clears,
+    the admin confirms it via the invoiced-setup action.
+
+    Args:
+        organisation: The Organisation being invoiced.
+        payment: A pending ``Payment`` (tier "organization") carrying the
+            invoice number, amounts and billing period.
+
+    Returns:
+        True if the email sent successfully, False otherwise.
+    """
+    from datetime import timedelta
+
+    logger.info(
+        "Sending organisation invoice email "
+        f"(organisation: {organisation.pk}, invoice: {payment.invoice_number})"
+    )
+
+    branding = get_platform_branding()
+    vat_rate_pct = int(float(payment.vat_rate) * 100)
+    due_date = payment.invoice_date + timedelta(days=30)
+
+    seats = organisation.max_seats or ""
+    service_description = f"{branding['title']} Organisation"
+    if seats:
+        service_description += f" — {seats} seats"
+    if organisation.billing_notes:
+        service_description = (
+            f"{service_description} ({organisation.billing_notes[:80]})"
+        )
+
+    markdown_content = render_to_string(
+        "emails/organisation_invoice.md",
+        {
+            "brand_title": branding["title"],
+            "contact_name": organisation.name,
+            "organisation_name": organisation.name,
+            "service_description": service_description,
+            "billing_cycle": (
+                "Annual" if organisation.billing_cycle == "annual" else "Monthly"
+            ),
+            "invoice_number": payment.invoice_number,
+            "invoice_date": payment.invoice_date.strftime("%d %B %Y"),
+            "due_date": due_date.strftime("%d %B %Y"),
+            "amount_ex_vat": f"£{payment.amount_ex_vat / 100:,.2f}",
+            "vat_amount": f"£{payment.vat_amount / 100:,.2f}",
+            "amount_inc_vat": f"£{payment.amount_inc_vat / 100:,.2f}",
+            "vat_rate": vat_rate_pct,
+            "vat_number": getattr(settings, "VAT_NUMBER", ""),
+            "company_name": getattr(settings, "COMPANY_NAME", branding["title"]),
+            "company_address": getattr(settings, "COMPANY_ADDRESS", ""),
+            "site_url": getattr(settings, "SITE_URL", "http://localhost:8000"),
+        },
+    )
+
+    return send_branded_email(
+        to_email=organisation.billing_contact_email,
+        subject=f"Invoice {payment.invoice_number} - {branding['title']}",
+        markdown_content=markdown_content,
+        branding=branding,
+        context={
+            "organisation": organisation,
+            "invoice_number": payment.invoice_number,
+            "amount_inc_vat": payment.amount_inc_vat,
+        },
+    )
+
+
 def send_exception_review_raised_email(ro, review) -> bool:
     """Notify a Responsible Officer that an exception review awaits their
     co-signature (§9, D10).

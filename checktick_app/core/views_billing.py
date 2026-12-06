@@ -518,7 +518,9 @@ def checkout_complete(request: HttpRequest) -> HttpResponse:
                 request,
                 "Your Project pass payment has been set up. It will activate "
                 "as soon as the Direct Debit payment is confirmed (usually a "
-                "few working days) — we'll email you when it's live.",
+                "few working days) — we'll email you when it's live. This was "
+                "a one-off payment: nothing further will be taken from your "
+                "account unless you later choose to upgrade.",
             )
             return redirect("core:checkout_success")
 

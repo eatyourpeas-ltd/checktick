@@ -8638,6 +8638,17 @@ def survey_tokens(request: HttpRequest, slug: str) -> HttpResponse:
     category_value_counts = _category_value_counts(survey)
     subject_category, role_category = _survey_360_dims(survey)
     subject_choices = sorted((category_value_counts.get("subject") or {}).keys())
+    # Appraisal rater identification notice: raters on an appraisal survey's
+    # tokens page are told the organisation's opt-in status (Terms §5.4,
+    # Privacy Notice §11.5). Local import — surveys must not import the
+    # appraisal app at module level.
+    from checktick_app.appraisal.models import AppraisalRelationship
+
+    appraisal_rel = (
+        AppraisalRelationship.objects.filter(survey=survey)
+        .select_related("organization")
+        .first()
+    )
     return render(
         request,
         "surveys/tokens.html",
@@ -8651,6 +8662,11 @@ def survey_tokens(request: HttpRequest, slug: str) -> HttpResponse:
             "subject_category": subject_category,
             "role_category": role_category,
             "can_edit": can_edit_survey(request.user, survey),
+            "appraisal_opt_in": (
+                appraisal_rel.organization.allow_rater_unmasking
+                if appraisal_rel
+                else None
+            ),
         },
     )
 

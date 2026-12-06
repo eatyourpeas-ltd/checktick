@@ -160,6 +160,7 @@ The Project tier is a **one-off purchase** rather than a subscription, aimed at 
 **Payment and activation:**
 
 - The £49 (inc VAT) price is collected as a single Direct Debit payment (`PaymentClient.create_payment`) against a mandate set up through the existing redirect flow.
+- **Mandate policy:** the Direct Debit mandate is created solely to collect this one payment. It stays **dormant**: no further payments are taken unless the customer later chooses to upgrade (e.g. to annual Pro), and any customer can cancel a mandate with their bank at any time under the Direct Debit Guarantee. This is stated on the pricing card and in the checkout confirmation. Keeping the mandate live (rather than cancelling it after payment) makes the upgrade-at-expiry path a one-click affair. The GoCardless form describes the payment as a "one-off payment", not a subscription.
 - Activation happens on the payment provider's `payments.confirmed` webhook, which calls `UserProfile.activate_project_pass()`. Direct Debit one-off payments can take several working days to confirm, so the UI sets expectations accordingly — premium features are not available the instant you return to CheckTick.
 
 **Expiry and lapse:**
@@ -185,6 +186,13 @@ are automatically sent on subscription confirmation containing:
 - VAT registration number
 
 For VAT-exempt customers (e.g., charities, educational institutions), please contact sales.
+
+> **Pending legal review (internal note):** self-serve checkouts display VAT-inclusive
+> prices; organisation and appraisal quotes are made **ex VAT** on invoice, in line with
+> B2B/NHS procurement practice. The wording above, the invoiced organisation flow, and
+> the Appraisal add-on terms below have been drafted commercially but have not yet been
+> reviewed by a solicitor — reconcile all of it (including the Refund Policy and the
+> consumer right to cancel for B2B sales) before the next release that advertises them.
 
 ## Payment Methods
 
@@ -546,7 +554,20 @@ annual billing cycle set by the platform admin:
 - **Base rate**: £12/user/month (inc VAT) at the default `VAT_RATE=0.20`, derived from the `BASE_SEAT_PRICE_EX_VAT` setting (£10 ex VAT)
 - **Annual billing**: When the org's billing cycle is set to annual, the annual discount (`ANNUAL_DISCOUNT_PERCENT`, default 16.6667%) is applied to the monthly rate × 12. The platform admin sets this per-organisation in the org form.
 - **Minimum commitment**: Contact sales
-- **Invoice billing**: Available for organisations
+- **Invoice billing**: Available for organisations. The invoiced workflow
+  (no Direct Debit) is:
+  1. **Quote**: the platform admin runs "Send checkout emails" — this is the
+     quotation to the billing contact (status: Quote Sent).
+  2. **Invoice**: run the "Complete setup — invoiced" action, enter the
+     agreed annual amount, and choose **Send invoice** — this records a
+     pending `Payment` (with the ex-VAT / VAT breakdown) and emails a
+     branded VAT invoice with the invoice number as the BACS reference
+     (30-day due date). The organisation is *not* activated yet.
+  3. **Activate**: once the payment clears (BACS/cheque), run the same
+     action again with **Payment received — confirm & activate** — the
+     pending invoice is confirmed (no duplicate payment record) and the
+     organisation setup is completed. The Payment row feeds the platform
+     admin billing view and the HMRC VAT CSV export.
 - **Appraisal seats**: Appraisal seats are clinicians only (Responsible Officer, appraisers, and appraisees). Patients and colleague raters are respondents and do not use a seat. See [Appraisal (Organisation tier)](#appraisal-organisation-tier).
 
 ### Switching Billing Cycle

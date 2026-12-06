@@ -607,8 +607,16 @@ def get_or_create_redirect_flow(
     tier_config = settings.SUBSCRIPTION_TIERS.get(tier, {})
     tier_name = tier_config.get("name", tier.replace("_", " ").title())
 
+    # One-off tiers (Project pass): the DD form must not call it a
+    # "Subscription" — the mandate collects a single payment, and stays
+    # dormant unless the user later chooses to upgrade.
+    if tier_config.get("one_off"):
+        description = f"CheckTick {tier_name} — one-off payment"
+    else:
+        description = f"CheckTick {tier_name} Subscription"
+
     redirect_flow = payment_client.create_redirect_flow(
-        description=f"CheckTick {tier_name} Subscription",
+        description=description,
         session_token=session_token,
         success_redirect_url=success_url,
         user_email=user.email,

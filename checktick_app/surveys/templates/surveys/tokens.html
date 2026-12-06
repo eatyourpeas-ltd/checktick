@@ -8,6 +8,28 @@
     <span>{% trans "Invite tokens" %}</span>
     <a class="link underline text-sm" href="{% url 'core:docs_page' slug='publish-and-collection' %}">{% trans "Learn more" %}</a>
   </h2>
+
+  {% if appraisal_opt_in is not None %}
+  <div class="alert {% if appraisal_opt_in %}alert-warning{% else %}alert-info{% endif %} text-sm mb-6">
+    <div>
+      <p>
+        {% trans "This is a colleague feedback (appraisal) survey. Your responses are pseudonymous: reports never show who said what, and CheckTick never publishes rater identities." %}
+      </p>
+      {% if appraisal_opt_in %}
+      <p class="mt-1">
+        {% trans "This organisation has opted in to allowing a rater to be identified in exceptional circumstances. That can only happen through an exception review co-signed by both the appraiser and the Responsible Officer, and it is fully audit-logged. The organisation controls this setting and is the data controller for this survey." %}
+      </p>
+      {% else %}
+      <p class="mt-1">
+        {% trans "This organisation has not opted in to rater identification: a response can never be linked back to you through the Service." %}
+      </p>
+      {% endif %}
+      <p class="mt-1">
+        <a class="link underline" href="{% url 'core:docs_page' slug='privacy-notice' %}">{% trans "Read the privacy notice" %}</a>
+      </p>
+    </div>
+  </div>
+  {% endif %}
   <form method="post" class="grid md:grid-cols-3 gap-3">
     {% csrf_token %}
     <div>

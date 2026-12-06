@@ -150,6 +150,13 @@ class Organization(models.Model):
         help_text="Billing cycle for this organisation (monthly or annual). "
         "Annual applies the configured ANNUAL_DISCOUNT_PERCENT.",
     )
+    allow_rater_unmasking = models.BooleanField(
+        default=False,
+        help_text="Appraisal: Responsible Officer opt-in allowing a colleague "
+        "rater's identity to be disclosed via a co-signed exception review. "
+        "If disabled (default), rater linkage can never be disclosed. The "
+        "opt-in choice and its consequences belong to the organisation.",
+    )
 
     # Payment provider integration (provider-agnostic)
     payment_customer_id = models.CharField(
