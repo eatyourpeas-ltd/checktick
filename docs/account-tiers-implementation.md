@@ -68,7 +68,7 @@ class Team(models.Model):
 
 **Key Properties:**
 
-- `max_members` - Returns 5/10/20 based on size, or custom_max_members
+- `max_members` - Returns 5/15/50 based on size, or custom_max_members
 - `current_member_count()` - Count of team memberships
 - `can_add_members()` - Check if under capacity
 - `current_survey_count()` - Count of team surveys

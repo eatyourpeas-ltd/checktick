@@ -19,7 +19,7 @@ CheckTick uses a secure payment provider to handle all billing. We offer flexibl
 ## Pricing
 
 All prices are **inclusive of UK VAT at the configured rate** (default 20%).
-The base rate is **£20 per seat (ex VAT)**, which yields **£24 per seat (inc VAT)**
+The base rate is **£10 per seat (ex VAT)**, which yields **£12 per seat (inc VAT)**
 when `VAT_RATE=0.20`. Both the per-seat base price and the VAT rate are driven
 by environment variables, so changing `VAT_RATE` (or `BASE_SEAT_PRICE_EX_VAT`)
 flows through to checkout amounts, invoices, and the public pricing page
@@ -28,30 +28,31 @@ without a code deploy.
 ### Monthly and Annual Billing
 
 Pro and Team tiers support both **monthly** and **annual** billing. Annual
-billing applies a configurable discount (default 20%, set via
-`ANNUAL_DISCOUNT_PERCENT`) to the equivalent monthly price × 12. VAT is
+billing applies a configurable discount (default 16.6667% — "2 months
+free" — set via `ANNUAL_DISCOUNT_PERCENT`) to the equivalent monthly price × 12. VAT is
 computed on the discounted annual ex-VAT amount.
 
-At the default `ANNUAL_DISCOUNT_PERCENT=20`, annual subscribers save
-approximately 2.4 months' worth of fees compared to monthly billing.
+At the default `ANNUAL_DISCOUNT_PERCENT=16.6667` ("2 months free"), annual
+subscribers save two months' worth of fees compared to monthly billing
+(annual = 10 × monthly).
 
 ### Default Hosted Prices
 
-Hosted pricing defaults are configured in application settings and used for checkout unless overridden by Platform Admin. The values below assume the default `VAT_RATE=0.20`, `BASE_SEAT_PRICE_EX_VAT=20`, and `ANNUAL_DISCOUNT_PERCENT=20`:
+Hosted pricing defaults are configured in application settings and used for checkout unless overridden by Platform Admin. The values below assume the default `VAT_RATE=0.20`, `BASE_SEAT_PRICE_EX_VAT=10`, and `ANNUAL_DISCOUNT_PERCENT=16.6667`:
 
 **Monthly billing:**
 
-- **Individual Pro:** £24/month (inc VAT), £20/month (ex VAT)
-- **Team Small (5 seats):** £120/month (inc VAT), £100/month (ex VAT)
-- **Team Medium (15 seats):** £360/month (inc VAT), £300/month (ex VAT)
-- **Team Large (50 seats):** £1,200/month (inc VAT), £1,000/month (ex VAT)
+- **Individual Pro:** £12/month (inc VAT), £10/month (ex VAT)
+- **Team Small (5 seats):** £75/month (inc VAT), £62.50/month (ex VAT)
+- **Team Medium (15 seats):** £180/month (inc VAT), £150/month (ex VAT)
+- **Team Large (50 seats):** £450/month (inc VAT), £375/month (ex VAT)
 
-**Annual billing (20% discount):**
+**Annual billing ("2 months free", 16.6667% discount):**
 
-- **Individual Pro:** £230.40/year (inc VAT), £192/year (ex VAT) — equivalent to £19.20/month
-- **Team Small (5 seats):** £1,152/year (inc VAT), £960/year (ex VAT) — equivalent to £96/month
-- **Team Medium (15 seats):** £3,456/year (inc VAT), £2,880/year (ex VAT) — equivalent to £288/month
-- **Team Large (50 seats):** £11,520/year (inc VAT), £9,600/year (ex VAT) — equivalent to £960/month
+- **Individual Pro:** £120/year (inc VAT), £100/year (ex VAT) — equivalent to £10/month
+- **Team Small (5 seats):** £750/year (inc VAT), £625/year (ex VAT) — equivalent to £62.50/month
+- **Team Medium (15 seats):** £1,800/year (inc VAT), £1,500/year (ex VAT) — equivalent to £150/month
+- **Team Large (50 seats):** £4,500/year (inc VAT), £3,750/year (ex VAT) — equivalent to £375/month
 
 Organisation and Enterprise pricing remain bespoke.
 
@@ -73,7 +74,7 @@ Organisation and Enterprise pricing remain bespoke.
 
 **Individual Pro**
 
-- £24/month (inc VAT) - 1 seat
+- £12/month (inc VAT) - 1 seat
 - Unlimited surveys
 - Unlimited responses
 - Collaboration features
@@ -93,7 +94,7 @@ Teams provide shared billing and collaboration for groups of 5-50 users.
 
 **Team Small**
 
-- £120/month (inc VAT) - 5 seats
+- £75/month (inc VAT) - 5 seats
 - 5 team members
 - Unlimited active surveys
 - Role-based access (Admin/Creator/Viewer)
@@ -101,14 +102,14 @@ Teams provide shared billing and collaboration for groups of 5-50 users.
 
 **Team Medium**
 
-- £360/month (inc VAT) - 15 seats
+- £180/month (inc VAT) - 15 seats
 - 15 team members
 - Unlimited active surveys
 - All Team Small features
 
 **Team Large**
 
-- £1,200/month (inc VAT) - 50 seats
+- £450/month (inc VAT) - 50 seats
 - 50 team members
 - Unlimited active surveys
 - All Team Medium features
@@ -117,7 +118,7 @@ Teams provide shared billing and collaboration for groups of 5-50 users.
 
 **Organisation**
 
-- Bespoke per-seat pricing (default £24/seat/month inc VAT)
+- Bespoke per-seat pricing (default £12/seat/month inc VAT)
 - Custom number of seats
 - Multiple teams within organisation
 - Private datasets
@@ -542,8 +543,8 @@ For more details, see our [Refund Policy](/docs/refund-policy/).
 Organisations are billed per user per month, with a choice of monthly or
 annual billing cycle set by the platform admin:
 
-- **Base rate**: £24/user/month (inc VAT) at the default `VAT_RATE=0.20`, derived from the `BASE_SEAT_PRICE_EX_VAT` setting (£20 ex VAT)
-- **Annual billing**: When the org's billing cycle is set to annual, the annual discount (`ANNUAL_DISCOUNT_PERCENT`, default 20%) is applied to the monthly rate × 12. The platform admin sets this per-organisation in the org form.
+- **Base rate**: £12/user/month (inc VAT) at the default `VAT_RATE=0.20`, derived from the `BASE_SEAT_PRICE_EX_VAT` setting (£10 ex VAT)
+- **Annual billing**: When the org's billing cycle is set to annual, the annual discount (`ANNUAL_DISCOUNT_PERCENT`, default 16.6667%) is applied to the monthly rate × 12. The platform admin sets this per-organisation in the org form.
 - **Minimum commitment**: Contact sales
 - **Invoice billing**: Available for organisations
 - **Appraisal seats**: Appraisal seats are clinicians only (Responsible Officer, appraisers, and appraisees). Patients and colleague raters are respondents and do not use a seat. See [Appraisal (Organisation tier)](#appraisal-organisation-tier).

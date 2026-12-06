@@ -424,11 +424,11 @@ class TestPaymentRecordCreation:
         assert payment.amount_inc_vat == expected["amount"]
         assert payment.vat_amount == expected["vat_amount"]
         assert float(payment.vat_rate) == float(settings.VAT_RATE)
-        # Sanity check at the default 20% rate: £20 ex VAT -> £24 inc VAT.
+        # Sanity check at the default 20% rate: £10 ex VAT -> £12 inc VAT.
         if float(settings.VAT_RATE) == 0.20:
-            assert payment.amount_ex_vat == 2000
-            assert payment.amount_inc_vat == 2400
-            assert payment.vat_amount == 400
+            assert payment.amount_ex_vat == 1000
+            assert payment.amount_inc_vat == 1200
+            assert payment.vat_amount == 200
 
     @pytest.mark.django_db
     def test_payment_display_methods(self, pro_user_gocardless):
@@ -481,11 +481,11 @@ class TestPaymentRecordCreation:
         assert payment.amount_ex_vat == expected["amount_ex_vat"]
         assert payment.amount_inc_vat == expected["amount"]
         assert payment.vat_amount == expected["vat_amount"]
-        # Sanity check at the default 20% rate: £100 ex VAT -> £120 inc VAT.
+        # Sanity check at the default 20% rate: £62.50 ex VAT -> £75 inc VAT.
         if float(settings.VAT_RATE) == 0.20:
-            assert payment.amount_ex_vat == 10000
-            assert payment.amount_inc_vat == 12000
-            assert payment.vat_amount == 2000
+            assert payment.amount_ex_vat == 6250
+            assert payment.amount_inc_vat == 7500
+            assert payment.vat_amount == 1250
 
     @pytest.mark.django_db
     def test_payment_with_percent_discount_promotion_applies_vat_to_discounted_amount(
@@ -2090,11 +2090,11 @@ class TestVATConfiguration:
             round(amounts["amount_ex_vat"] * (1 + float(settings.VAT_RATE)))
         )
         assert amounts["vat_amount"] == amounts["amount"] - amounts["amount_ex_vat"]
-        # Sanity check at the default 20% rate: £20 ex VAT -> £24 inc VAT.
+        # Sanity check at the default 20% rate: £10 ex VAT -> £12 inc VAT.
         if float(settings.VAT_RATE) == 0.20:
-            assert amounts["amount_ex_vat"] == 2000
-            assert amounts["amount"] == 2400
-            assert amounts["vat_amount"] == 400
+            assert amounts["amount_ex_vat"] == 1000
+            assert amounts["amount"] == 1200
+            assert amounts["vat_amount"] == 200
 
     def test_vat_calculation_correct_for_team_small(self):
         """Test VAT calculation is correct for team_small tier."""
@@ -2103,16 +2103,16 @@ class TestVATConfiguration:
         amounts = get_tier_amounts("team_small")
         team = settings.SUBSCRIPTION_TIERS["team_small"]
 
-        # Team Small: 5 seats at BASE_SEAT_PRICE_EX_VAT ex VAT.
-        assert team["amount_ex_vat"] == settings.BASE_SEAT_PRICE_EX_VAT * 5
+        # Team Small: explicit £62.50/month ex VAT (not base × seats).
+        assert team["amount_ex_vat"] == 6250
         assert amounts["amount"] == int(
             round(amounts["amount_ex_vat"] * (1 + float(settings.VAT_RATE)))
         )
-        # Sanity check at the default 20% rate: £100 ex VAT -> £120 inc VAT.
+        # Sanity check at the default 20% rate: £62.50 ex VAT -> £75 inc VAT.
         if float(settings.VAT_RATE) == 0.20:
-            assert amounts["amount_ex_vat"] == 10000
-            assert amounts["amount"] == 12000
-            assert amounts["vat_amount"] == 2000
+            assert amounts["amount_ex_vat"] == 6250
+            assert amounts["amount"] == 7500
+            assert amounts["vat_amount"] == 1250
 
     def test_inc_vat_follows_env_vat_rate(self, settings):
         """Inc-VAT amount must change when VAT_RATE changes.
@@ -2203,28 +2203,29 @@ class TestAnnualBillingPricing:
         assert default == monthly
 
     def test_annual_price_for_team_small(self):
-        """Team Small annual = 5 seats × £20 × 12 × 0.80 = £960 ex VAT."""
+        """Team Small annual = £62.50 × 12 × (1 - 16.6667%) = £625 ex VAT."""
         from checktick_app.core.pricing import get_tier_amounts
 
         annual = get_tier_amounts("team_small", billing_cycle="annual")
         if (
             float(settings.VAT_RATE) == 0.20
-            and float(settings.ANNUAL_DISCOUNT_PERCENT) == 20
+            and float(settings.ANNUAL_DISCOUNT_PERCENT) == 16.6667
         ):
-            assert annual["amount_ex_vat"] == 96000  # £960.00
-            assert annual["amount"] == 115200  # £1,152.00 inc VAT
+            assert annual["amount_ex_vat"] == 62500  # £625.00
+            assert annual["amount"] == 75000  # £750.00 inc VAT
 
     @pytest.mark.django_db
     def test_annual_billing_with_percent_discount_promotion_stacks(self):
         """Annual discount + promotion discount stack correctly.
 
-        Scenario: Pro annual (£192 ex VAT after 20% annual discount) with a
-        10% promotion. The promotion applies on top of the annual-discounted
-        base: £192 × 0.90 = £172.80 ex VAT.
+        Scenario: Pro annual (after the annual discount) with a 10%
+        promotion. The promotion applies on top of the annual-discounted
+        base: base × 0.90.
         """
         from django.contrib.auth import get_user_model
 
         from checktick_app.core.models import Promotion
+        from checktick_app.core.pricing import get_tier_amounts
         from checktick_app.core.services.promotion_resolver import (
             resolve_effective_pricing_for_user,
         )
@@ -2249,9 +2250,9 @@ class TestAnnualBillingPricing:
             user, base_tier="pro", billing_cycle="annual"
         )
 
-        # Annual base: £192 ex VAT. 10% promotion: £192 × 0.90 = £172.80
-        assert resolution.base_amount_ex_vat_pence == 19200
-        assert resolution.effective_amount_ex_vat_pence == 17280
+        base = get_tier_amounts("pro", billing_cycle="annual")["amount_ex_vat"]
+        assert resolution.base_amount_ex_vat_pence == base
+        assert resolution.effective_amount_ex_vat_pence == int(base * 0.90)
         assert resolution.applied_promotion.id == promotion.id
 
 
@@ -2385,9 +2386,14 @@ class TestCheckoutBillingCycle:
 
         assert captured["interval_unit"] == "yearly"
         assert captured["interval"] == 1
-        # Annual amount should be discounted: £20 × 12 × 0.80 = £192 ex VAT,
-        # £230.40 inc VAT at 20%.
-        assert captured["amount"] == 23040
+        # Annual amount is the discounted inc-VAT amount from the pricing
+        # helpers (annual = monthly × 12 minus the annual discount).
+        from checktick_app.core.pricing import get_tier_amounts
+
+        assert (
+            captured["amount"]
+            == get_tier_amounts("pro", billing_cycle="annual")["amount"]
+        )
 
     @pytest.mark.django_db
     def test_monthly_checkout_passes_monthly_interval_to_gocardless(self, monkeypatch):
@@ -2420,8 +2426,10 @@ class TestCheckoutBillingCycle:
 
         assert captured["interval_unit"] == "monthly"
         assert captured["interval"] == 1
-        # Monthly: £20 ex VAT, £24 inc VAT at 20%
-        assert captured["amount"] == 2400
+        # Monthly inc-VAT amount from the pricing helpers.
+        from checktick_app.core.pricing import get_tier_amounts
+
+        assert captured["amount"] == get_tier_amounts("pro")["amount"]
 
     @pytest.mark.django_db
     def test_annual_checkout_caches_billing_cycle_on_profile(self, monkeypatch):
@@ -2448,7 +2456,12 @@ class TestCheckoutBillingCycle:
 
         user.profile.refresh_from_db()
         assert user.profile.last_checkout_billing_cycle == "annual"
-        assert user.profile.last_checkout_amount_ex_vat == 19200  # £192 ex VAT
+        from checktick_app.core.pricing import get_tier_amounts
+
+        assert (
+            user.profile.last_checkout_amount_ex_vat
+            == get_tier_amounts("pro", billing_cycle="annual")["amount_ex_vat"]
+        )
 
     @pytest.mark.django_db
     def test_monthly_checkout_caches_monthly_on_profile(self, monkeypatch):
@@ -2475,4 +2488,9 @@ class TestCheckoutBillingCycle:
 
         user.profile.refresh_from_db()
         assert user.profile.last_checkout_billing_cycle == "monthly"
-        assert user.profile.last_checkout_amount_ex_vat == 2000  # £20 ex VAT
+        from checktick_app.core.pricing import get_tier_amounts
+
+        assert (
+            user.profile.last_checkout_amount_ex_vat
+            == get_tier_amounts("pro")["amount_ex_vat"]
+        )

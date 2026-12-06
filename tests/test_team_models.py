@@ -42,7 +42,7 @@ class TestTeamModel:
         )
 
         assert team.organization == org
-        assert team.max_members == 10
+        assert team.max_members == 15
 
     def test_team_size_limits(self):
         """Test max_members property for different sizes."""
@@ -52,10 +52,10 @@ class TestTeamModel:
         assert small.max_members == 5
 
         medium = Team.objects.create(name="Medium", owner=user, size=Team.Size.MEDIUM)
-        assert medium.max_members == 10
+        assert medium.max_members == 15
 
         large = Team.objects.create(name="Large", owner=user, size=Team.Size.LARGE)
-        assert large.max_members == 20
+        assert large.max_members == 50
 
         custom = Team.objects.create(
             name="Custom",

@@ -82,7 +82,7 @@ CheckTick uses a seven-tier account system:
 
 - **FREE tier**: Individual users with up to 3 active surveys. Cannot share surveys or invite collaborators.
 - **PRO tier**: Individual users with unlimited surveys. Can add editors (up to 10 collaborators per survey) but no viewer role.
-- **TEAM tiers** (Small/Medium/Large): Small group collaboration (5/10/20 members) with team-based surveys and role-based access.
+- **TEAM tiers** (Small/Medium/Large): Small group collaboration (5/15/50 members) with team-based surveys and role-based access.
 - **ORGANIsATION tier**: Large team collaboration with unlimited collaborators and full role-based access (Admin, Creator, Viewer).
 - **ENTERPRISE tier**: All ORGANIsATION features plus custom branding, SSO/OIDC, and self-hosted options.
 
@@ -156,7 +156,7 @@ Collaboration features are tier-dependent:
 - Team-based collaboration with role management
 - Team admins can manage members and assign roles (ADMIN, CREATOR, VIEWER)
 - Survey creators within teams can share surveys with team members
-- Limited to team size (5/10/20 members depending on tier)
+- Limited to team size (5/15/50 members depending on tier)
 - Dashboard integration: Team management interface for admins
 
 **ORGANISATION & ENTERPRISE Tiers:**

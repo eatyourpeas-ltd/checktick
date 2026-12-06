@@ -14,7 +14,7 @@ CheckTick offers the following account tiers: **FREE**, **PRO**, **PROJECT** (on
 
 | Feature | FREE | PRO | PROJECT | TEAM (S/M/L) | ORGANISATION | ENTERPRISE |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Pricing** | Free | £24/month | £49 one-off | From £120/month | Bespoke | Contact sales |
+| **Pricing** | Free | £12/month | £49 one-off | From £75/month | Bespoke | Contact sales |
 | **Active Surveys** | 3 | Unlimited | 4 (1 premium + 3 free) | 50 | Unlimited | Unlimited |
 | **Survey Responses** | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited | Unlimited |
 | **Survey Layouts** | Linear only | All 8 layouts | All 8 layouts (premium survey only) | All 8 layouts | All 8 layouts | All 8 layouts |
@@ -93,7 +93,7 @@ CheckTick offers the following account tiers: **FREE**, **PRO**, **PROJECT** (on
 - **Key management:** You manage encryption keys yourself
 - **Recovery:** Platform-assisted recovery available
 - **Collaboration:** Individual account (no team features)
-- **Cost:** £24/month
+- **Cost:** £12/month
 
 ## 🧪 - PROJECT Tier (one-off pass)
 
@@ -157,7 +157,7 @@ Teams provide collaboration features for groups of 5-50 users. Teams can be stan
 - Shared survey access within team
 - Team-level encryption key management
 
-***Cost:*** £120/month
+***Cost:*** £75/month
 
 ### Team Medium (15 users)
 
@@ -172,7 +172,7 @@ Teams provide collaboration features for groups of 5-50 users. Teams can be stan
 - Everything in Team Small
 - Larger team capacity
 
-***Cost:*** £360/month
+***Cost:*** £180/month
 
 ### Team Large (50 users)
 
@@ -187,7 +187,7 @@ Teams provide collaboration features for groups of 5-50 users. Teams can be stan
 - Everything in Team Medium
 - Larger team capacity
 
-***Cost:*** £1,200/month
+***Cost:*** £450/month
 
 ### Team Custom (>50 users)
 
@@ -343,9 +343,9 @@ When running CheckTick in self-hosted mode (with `SELF_HOSTED=true` in settings)
 
 **Which Team size?**
 
-- **Small (5 users, £120/mo)**: Small departments, pilot projects
-- **Medium (15 users, £360/mo)**: Medium-sized teams, research groups
-- **Large (50 users, £1,200/mo)**: Larger departments, multi-site projects
+- **Small (5 users, £75/mo)**: Small departments, pilot projects
+- **Medium (15 users, £180/mo)**: Medium-sized teams, research groups
+- **Large (50 users, £450/mo)**: Larger departments, multi-site projects
 - **Custom (>50 users)**: Contact for quote
 
 **Example use cases:**

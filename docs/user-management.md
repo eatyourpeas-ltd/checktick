@@ -153,7 +153,7 @@ Shows:
    - All teams where you have admin role
    - Add/remove team members
    - Assign roles to team members
-   - View team capacity (e.g., 5/10/20 members) including pending invitations
+   - View team capacity (e.g., 5/15/50 members) including pending invitations
    - Pending invitations with resend/cancel options
 
 3. **Users by survey section**:

@@ -17,7 +17,7 @@ CheckTick is a secure survey platform designed for healthcare and research organ
 
 All payments are processed securely through our UK-based payment provider.
 
-All prices below assume the default `VAT_RATE=0.20` (20% UK VAT) and `BASE_SEAT_PRICE_EX_VAT=20` (£20 per seat ex VAT). Both are environment variables; changing them updates checkout amounts, invoices, and the public pricing page without a code deploy.
+All prices below assume the default `VAT_RATE=0.20` (20% UK VAT) and `BASE_SEAT_PRICE_EX_VAT=10` (£10 per seat ex VAT). Both are environment variables; changing them updates checkout amounts, invoices, and the public pricing page without a code deploy.
 
 ---
 
@@ -28,7 +28,7 @@ All prices below assume the default `VAT_RATE=0.20` (20% UK VAT) and `BASE_SEAT_
 | Plan | Monthly (inc VAT) | Annual (inc VAT) | Key Features |
 |------|-------------------|------------------|--------------|
 | **Free** | £0 | £0 | Up to 3 active surveys (all encrypted), unlimited responses, no patient data templates |
-| **Pro** | £24/month | £230.40/year (£19.20/mo equiv) | Unlimited encrypted surveys, patient data collection, collaboration, email support |
+| **Pro** | £12/month | £120/year (£10/mo equiv) | Unlimited encrypted surveys, patient data collection, collaboration, email support |
 
 ### One-Off Pass
 
@@ -42,13 +42,13 @@ At the end of the 6 months, the premium survey becomes read-only (closed) with e
 
 ### Team Plans
 
-Fixed-price plans for collaborative teams. Annual billing includes a 20% discount (a planned relabel of the annual discount as "2 months free" corresponds to `ANNUAL_DISCOUNT_PERCENT` moving from 20 to 16.67).
+Fixed-price plans for collaborative teams. Annual billing is priced at "2 months free" (`ANNUAL_DISCOUNT_PERCENT=16.6667`, i.e. annual = 10 × monthly).
 
 | Plan | Monthly (inc VAT) | Annual (inc VAT) | Members | Surveys |
 |------|-------------------|------------------|---------|---------|
-| **Team Small** | £120/month | £1,152/year (£96/mo equiv) | 5 | 50 |
-| **Team Medium** | £360/month | £3,456/year (£288/mo equiv) | 15 | 50 |
-| **Team Large** | £1,200/month | £11,520/year (£960/mo equiv) | 50 | 50 |
+| **Team Small** | £75/month | £750/year (£62.50/mo equiv) | 5 | 50 |
+| **Team Medium** | £180/month | £1,800/year (£150/mo equiv) | 15 | 50 |
+| **Team Large** | £450/month | £4,500/year (£375/mo equiv) | 50 | 50 |
 
 All team plans include: Role-based access (Admin/Creator/Viewer), team encryption management.
 
@@ -60,7 +60,7 @@ Per-seat pricing for larger organisations requiring flexible user counts.
 
 | Component | Monthly Price |
 |-----------|---------------|
-| **Per user (typical hosted rate)** | £24/user (inc VAT) |
+| **Per user (typical hosted rate)** | £12/user (inc VAT) |
 
 Seats are clinicians only. Patients and colleague raters are respondents and do not use a seat.
 
@@ -79,10 +79,10 @@ Seats are clinicians only. Patients and colleague raters are respondents and do 
 
 | Users | Monthly | Annual | Annual Saving |
 |-------|---------|--------|---------------|
-| 10 | £1,200 | £12,000 | £2,400 |
-| 25 | £3,000 | £30,000 | £6,000 |
-| 50 | £6,000 | £60,000 | £12,000 |
-| 100 | £12,000 | £120,000 | £24,000 |
+| 10 | £120 | £1,200 | £240 |
+| 25 | £300 | £3,000 | £600 |
+| 50 | £600 | £6,000 | £1,200 |
+| 100 | £1,200 | £12,000 | £2,400 |
 
 ---
 
@@ -110,7 +110,7 @@ Enterprise tier provides a fully independent deployment of the CheckTick platfor
 | Component | Description | Typical Cost |
 |-----------|-------------|--------------|
 | **Base Platform Fee** | Annual licence and support | £5,000 - £10,000/year |
-| **Per-seat Licensing** | Per user per year (based on £20/seat/month ex VAT) | £288/user/year (inc VAT at 20%) |
+| **Per-seat Licensing** | Per user per year (based on £10/seat/month ex VAT) | £144/user/year (inc VAT at 20%) |
 | **Infrastructure** | Cloud hosting, database, vault, backups, monitoring | £3,000 - £15,000/year |
 | **Custom Development** | Bespoke features (if required) | Quoted separately |
 
@@ -118,10 +118,10 @@ Enterprise tier provides a fully independent deployment of the CheckTick platfor
 
 | Deployment | Users | Platform | Seats | Infrastructure | Total Annual |
 |------------|-------|----------|-------|----------------|--------------|
-| Small NHS Trust | 25 | £5,000 | £7,200 | £5,000 | **£17,200** |
-| Medium NHS Trust | 75 | £7,500 | £21,600 | £8,000 | **£37,100** |
-| Large NHS Trust | 150 | £10,000 | £43,200 | £12,000 | **£65,200** |
-| Academic Institution | 50 | £5,000 | £14,400 | £6,000 | **£25,400** |
+| Small NHS Trust | 25 | £5,000 | £3,600 | £5,000 | **£13,600** |
+| Medium NHS Trust | 75 | £7,500 | £10,800 | £8,000 | **£26,300** |
+| Large NHS Trust | 150 | £10,000 | £21,600 | £12,000 | **£43,600** |
+| Academic Institution | 50 | £5,000 | £7,200 | £6,000 | **£18,200** |
 
 *Infrastructure costs vary by: hosting region, redundancy requirements, backup frequency, and compliance needs.*
 
