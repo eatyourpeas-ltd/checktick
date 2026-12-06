@@ -71,6 +71,9 @@ def appraisee():
 def org(ro):
     o = Organization.objects.create(name="Appraisal Org", owner=ro)
     o.encrypted_master_key = os.urandom(32)
+    # The exception-review workflow requires the RO opt-in for rater
+    # identification; the two-party tests below rely on it.
+    o.allow_rater_unmasking = True
     o.save()
     return o
 
@@ -1039,3 +1042,142 @@ def test_report_compares_self_with_clinician_items(
     assert cmp["counts"] == {"self": 1, "clinician": 1}
     assert cmp["percentages"]["self"].get("Good") == 100.0
     assert cmp["percentages"]["clinician"].get("Very Good") == 100.0
+
+
+# ---------------------------------------------------------------------------
+# Phase 5b — rater identification opt-in (Terms §5.4, Privacy Notice §11.5)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.django_db
+def test_raise_blocked_without_ro_opt_in(
+    client, org, memberships, appraiser, appraisee, instrument
+):
+    """Without the RO opt-in, no rater linkage request can even be raised —
+    no workflow exists that can link a response to a rater."""
+    org.allow_rater_unmasking = False
+    org.save()
+    rel = _make_relationship(org, appraiser, appraisee, instrument)
+    response = _clinician_response(rel.survey, appraiser)
+
+    client.force_login(appraiser)
+    resp = client.post(
+        reverse("appraisal:exception_review_raise", kwargs={"pk": rel.pk}),
+        {"response": response.pk, "reason": "Serious risk identified."},
+    )
+    assert resp.status_code == 403
+    assert rel.exception_reviews.count() == 0
+
+
+@pytest.mark.django_db
+def test_decide_and_linkage_blocked_without_opt_in(
+    client, org, memberships, ro, appraiser, appraisee, instrument
+):
+    """Opting out freezes the workflow: a review raised while opt-in was on
+    cannot be decided or have its linkage disclosed until re-enabled."""
+    rel = _make_relationship(org, appraiser, appraisee, instrument)
+    response = _clinician_response(rel.survey, appraiser)
+
+    client.force_login(appraiser)
+    _raise_review(client, rel, response)
+    review = rel.exception_reviews.get()
+
+    # The RO co-signs, then opts out afterwards.
+    client.force_login(ro)
+    client.post(
+        reverse(
+            "appraisal:exception_review_decide",
+            kwargs={"pk": rel.pk, "review_id": review.pk},
+        ),
+        {"decision": "approve"},
+    )
+
+    org.allow_rater_unmasking = False
+    org.save()
+
+    # A pending review raised before the opt-out cannot now be decided...
+    org.allow_rater_unmasking = True
+    org.save()
+    rel2 = _make_relationship(org, appraiser, appraisee, instrument, cycle_year=2027)
+    response2 = _clinician_response(rel2.survey, appraiser)
+    client.force_login(appraiser)
+    _raise_review(client, rel2, response2)
+    review2 = rel2.exception_reviews.get()
+    org.allow_rater_unmasking = False
+    org.save()
+    client.force_login(ro)
+    resp = client.post(
+        reverse(
+            "appraisal:exception_review_decide",
+            kwargs={"pk": rel2.pk, "review_id": review2.pk},
+        ),
+        {"decision": "approve"},
+    )
+    assert resp.status_code == 403
+    review2.refresh_from_db()
+    assert review2.status == "requested"
+
+    # ...and an already-approved linkage cannot be viewed — blocked hard.
+    resp = client.get(
+        reverse(
+            "appraisal:exception_review_linkage",
+            kwargs={"pk": rel.pk, "review_id": review.pk},
+        )
+    )
+    assert resp.status_code == 403  # opt-out gate: never disclosed
+
+
+@pytest.mark.django_db
+def test_ro_opt_in_toggle_endpoints_and_audit(
+    client, org, memberships, ro, appraiser, appraisee, instrument
+):
+    """The opt-in is a POST-only RO action, audit-logged both ways."""
+    url = reverse("appraisal:unmasking_opt_in")
+    assert org.allow_rater_unmasking is True
+
+    # Opt out.
+    client.force_login(ro)
+    resp = client.post(url, {"organization": org.pk, "allow": "0"})
+    assert resp.status_code == 302
+    org.refresh_from_db()
+    assert org.allow_rater_unmasking is False
+    assert AuditLog.objects.filter(
+        organization=org, message="Rater identification opt-in disabled."
+    ).exists()
+
+    # Opt back in.
+    resp = client.post(url, {"organization": org.pk, "allow": "1"})
+    assert resp.status_code == 302
+    org.refresh_from_db()
+    assert org.allow_rater_unmasking is True
+    assert AuditLog.objects.filter(
+        organization=org, message="Rater identification opt-in enabled."
+    ).exists()
+
+    # Non-ROs cannot change the setting.
+    client.force_login(appraiser)
+    resp = client.post(url, {"organization": org.pk, "allow": "0"})
+    assert resp.status_code == 403
+    org.refresh_from_db()
+    assert org.allow_rater_unmasking is True
+
+
+@pytest.mark.django_db
+def test_exceptions_page_shows_opt_in_state_to_ro(
+    client, org, memberships, ro, appraiser, appraisee, instrument
+):
+    rel = _make_relationship(org, appraiser, appraisee, instrument)
+    client.force_login(ro)
+
+    org.allow_rater_unmasking = False
+    org.save()
+    resp = client.get(reverse("appraisal:exception_reviews", kwargs={"pk": rel.pk}))
+    assert resp.status_code == 200
+    assert "Rater identification is disabled" in resp.content.decode()
+    assert "Opt in" in resp.content.decode()
+
+    org.allow_rater_unmasking = True
+    org.save()
+    resp = client.get(reverse("appraisal:exception_reviews", kwargs={"pk": rel.pk}))
+    assert resp.status_code == 200
+    assert "Rater identification is permitted" in resp.content.decode()

@@ -319,7 +319,13 @@ class OrganizationAdmin(admin.ModelAdmin):
         (
             None,
             {
-                "fields": ("name", "owner", "is_active"),
+                "fields": (
+                    "name",
+                    "owner",
+                    "is_active",
+                    "allow_rater_unmasking",
+                ),
+                "description": "'Allow rater unmasking' is the Responsible Officer's opt-in for appraisal: it permits a colleague rater's identity to be disclosed via a co-signed exception review. Leave it off (default) unless the RO has explicitly chosen otherwise.",
             },
         ),
         (

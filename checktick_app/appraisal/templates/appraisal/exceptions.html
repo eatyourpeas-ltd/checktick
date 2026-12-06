@@ -11,10 +11,49 @@
     <a href="{% url 'appraisal:caseload' %}" class="btn btn-ghost btn-sm">{% trans "Caseload" %}</a>
   </div>
 
+  {% if unmasking_allowed %}
+  <div class="alert alert-info text-sm mb-6">
+    <span>{% trans "Rater identification is permitted for this organisation: the Responsible Officer has opted in, and disclosure still requires a co-signed exception review." %}</span>
+  </div>
+  {% else %}
+  <div class="alert alert-warning text-sm mb-6">
+    <span>{% trans "Rater identification is disabled for this organisation: the Responsible Officer has not opted in, so a rater can never be identified. Exception reviews cannot be raised or decided until the Responsible Officer opts in." %}</span>
+  </div>
+  {% endif %}
+
+  {% if is_ro %}
+  <div class="card bg-base-100 shadow mb-6">
+    <div class="card-body">
+      <h2 class="card-title text-base">{% trans "Rater identification opt-in (organisation setting)" %}</h2>
+      <p class="text-sm opacity-70">
+        {% trans "By default, colleague raters can never be identified. If you, as Responsible Officer, opt in, an appraiser may request disclosure of a rater's identity and it will be revealed only with your co-signature. The decision to opt in — and any decision to unmask a rater — belongs to the organisation under its own appraisal policy; CheckTick provides and audits the mechanism but takes no responsibility for either course of action. Every change is audit-logged. Opting out freezes the workflow: pending reviews cannot be decided." %}
+      </p>
+      {% if unmasking_allowed %}
+      <form method="post" action="{% url 'appraisal:unmasking_opt_in' %}" class="mt-2">
+        {% csrf_token %}
+        <input type="hidden" name="organization" value="{{ rel.organization.pk }}" />
+        <input type="hidden" name="allow" value="0" />
+        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+        <button type="submit" class="btn btn-outline btn-warning btn-sm">{% trans "Opt out — disable rater identification" %}</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'appraisal:unmasking_opt_in' %}" class="mt-2">
+        {% csrf_token %}
+        <input type="hidden" name="organization" value="{{ rel.organization.pk }}" />
+        <input type="hidden" name="allow" value="1" />
+        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+        <button type="submit" class="btn btn-error btn-sm">{% trans "Opt in — permit rater identification (co-signed only)" %}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
   {% if is_appraiser %}
   <div class="card bg-base-100 shadow mb-6">
     <div class="card-body">
       <h2 class="card-title text-base">{% trans "Raise an exception review" %}</h2>
+      {% if unmasking_allowed %}
       <p class="text-sm opacity-70">{% trans "Identify the response that indicates a serious risk (patient safety, fitness to practise) and state why the rater linkage is needed. The Responsible Officer co-signs before anything is disclosed." %}</p>
       <form method="post" action="{% url 'appraisal:exception_review_raise' pk=rel.pk %}" class="space-y-3 mt-2">
         {% csrf_token %}
@@ -35,6 +74,11 @@
         </div>
         <button type="submit" class="btn btn-primary btn-sm">{% trans "Raise exception review" %}</button>
       </form>
+      {% else %}
+      <p class="text-sm opacity-70">
+        {% trans "You cannot raise an exception review: the Responsible Officer has not opted in to rater identification. Contact your Responsible Officer if you believe disclosure is necessary." %}
+      </p>
+      {% endif %}
     </div>
   </div>
   {% endif %}
@@ -69,11 +113,11 @@
             {% if review.decided_by %}{{ review.decided_by.get_full_name|default:review.decided_by.username }}{% else %}—{% endif %}
           </td>
           <td>
-            {% if review.status == 'approved' %}
+            {% if review.status == 'approved' and unmasking_allowed %}
               <a href="{% url 'appraisal:exception_review_linkage' pk=rel.pk review_id=review.pk %}" class="btn btn-xs">
                 {% trans "View disclosed linkage" %}
               </a>
-            {% elif review.status == 'requested' and is_ro and review.raised_by_id != user.id %}
+            {% elif review.status == 'requested' and is_ro and unmasking_allowed and review.raised_by_id != user.id %}
               <form method="post" action="{% url 'appraisal:exception_review_decide' pk=rel.pk review_id=review.pk %}" class="flex gap-1">
                 {% csrf_token %}
                 <input type="hidden" name="decision" value="approve" />

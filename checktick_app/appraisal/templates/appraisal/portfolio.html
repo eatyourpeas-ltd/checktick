@@ -17,6 +17,31 @@
   </form>
   {% endif %}
 
+  <div class="card bg-base-100 shadow mb-6">
+    <div class="card-body">
+      <h2 class="card-title text-base">{% trans "Rater identification" %}</h2>
+      <p class="text-sm opacity-70">
+        {% trans "Colleague raters are pseudonymous. If you opt in, an appraiser may request disclosure of a rater's identity, which is revealed only with your co-signature (exception review). If you do not opt in, a rater can never be identified through CheckTick. The decision and its consequences belong to the organisation under its own appraisal policy; every change is audit-logged. Opting out freezes the workflow: pending reviews cannot be decided." %}
+      </p>
+      <div class="flex items-center gap-3 mt-2">
+        <span class="badge {% if org.allow_rater_unmasking %}badge-success{% else %}badge-ghost{% endif %}">
+          {% if org.allow_rater_unmasking %}{% trans "Opted in" %}{% else %}{% trans "Not opted in" %}{% endif %}
+        </span>
+        <form method="post" action="{% url 'appraisal:unmasking_opt_in' %}">
+          {% csrf_token %}
+          <input type="hidden" name="organization" value="{{ org.pk }}" />
+          <input type="hidden" name="allow" value="{% if org.allow_rater_unmasking %}0{% else %}1{% endif %}" />
+          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          {% if org.allow_rater_unmasking %}
+          <button type="submit" class="btn btn-outline btn-warning btn-sm">{% trans "Opt out" %}</button>
+          {% else %}
+          <button type="submit" class="btn btn-error btn-sm">{% trans "Opt in to rater identification" %}</button>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+
   {% if relationships %}
   <div class="overflow-x-auto">
     <table class="table">

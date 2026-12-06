@@ -11,6 +11,11 @@ urlpatterns = [
     path("portfolio/", views.portfolio, name="portfolio"),
     path("adopt-instrument/", views.adopt_instrument, name="adopt_instrument"),
     path(
+        "unmasking-opt-in/",
+        views.unmasking_opt_in,
+        name="unmasking_opt_in",
+    ),
+    path(
         "relationships/<int:pk>/report/",
         views.report_view,
         name="report_view",

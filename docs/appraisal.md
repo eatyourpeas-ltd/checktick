@@ -66,6 +66,8 @@ Only when the RO has opted in and co-signed is the linkage visible — and only 
 
 The decision to opt in, and any decision to unmask a rater, belongs to the organisation and must follow its own appraisal policy and the advice of its DPO. CheckTick provides and audits the mechanism; it does not advise on, approve, or take responsibility for either course of action. The circumstances in which raters may be identified must also be stated to raters in the organisation's privacy information.
 
+The Responsible Officer can change the opt-in at any time from the **RO portfolio** (or from any exception-reviews page): opting in permits disclosure via co-signed exception reviews; opting out freezes the workflow — pending reviews cannot be decided and no linkage can be viewed. Every change is audit-logged. The setting is organisation-wide: it applies to every appraisal in the organisation, present and future.
+
 Because the RO and appraiser are rarely in the same room, the workflow notifies by email: the RO is told when a review awaits their co-signature (the reason is not included in the email — they read it after signing in), and the appraiser is told of the decision.
 
 ### Logging

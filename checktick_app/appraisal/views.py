@@ -20,7 +20,9 @@ from django.core.exceptions import PermissionDenied
 from django.db import models
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import slugify
 from django.views.decorators.http import require_http_methods
 
@@ -696,6 +698,84 @@ def _is_ro(user, org: Organization) -> bool:
     return org.owner_id == user.id or is_org_admin(user, org)
 
 
+def _require_unmasking_opt_in(org: Organization) -> None:
+    """Raise PermissionDenied unless the organisation's Responsible Officer
+    has opted in to allowing rater identification.
+
+    Unmasking requires the opt-in *and* the two-party exception review;
+    without the opt-in no workflow exists that can link a response to a
+    rater. Raises PermissionDenied — never a silent redirect.
+    """
+    if not org.allow_rater_unmasking:
+        raise PermissionDenied(
+            "The organisation has not opted in to disclosing rater "
+            "identity. The Responsible Officer can enable this in the "
+            "appraisal portfolio settings; until then rater linkage can "
+            "never be disclosed."
+        )
+
+
+@login_required
+@require_http_methods(["POST"])
+def unmasking_opt_in(request: HttpRequest) -> HttpResponse:
+    """Responsible Officer opt-in / opt-out for rater identification.
+
+    The organisation-level switch that gates every step of the exception
+    review workflow. Opt-in is explicit; opt-out freezes the workflow
+    (pending reviews cannot be decided while disabled). Every change is
+    audit-logged — the choice and its audit trail belong to the
+    organisation (§9, D10; Terms §5.4; Privacy Notice §11.5).
+    """
+    org = get_object_or_404(Organization, pk=request.POST.get("organization"))
+    if not _is_ro(request.user, org):
+        raise PermissionDenied(
+            "Only the Responsible Officer can change the rater identification "
+            "setting."
+        )
+    enable = request.POST.get("allow") == "1"
+    if org.allow_rater_unmasking != enable:
+        org.allow_rater_unmasking = enable
+        org.save(update_fields=["allow_rater_unmasking", "updated_at"])
+        AuditLog.objects.create(
+            actor=request.user,
+            scope=AuditLog.Scope.ORGANIZATION,
+            organization=org,
+            action=AuditLog.Action.UPDATE,
+            severity=AuditLog.Severity.WARNING,
+            message=(
+                "Rater identification opt-in enabled."
+                if enable
+                else "Rater identification opt-in disabled."
+            ),
+        )
+        messages.success(
+            request,
+            (
+                (
+                    "Rater identification is now permitted via co-signed "
+                    "exception reviews. This decision and its audit trail "
+                    "belong to the organisation."
+                )
+                if enable
+                else (
+                    "Rater identification is now disabled: rater linkage can "
+                    "no longer be disclosed, and pending exception reviews "
+                    "cannot be decided."
+                )
+            ),
+        )
+    else:
+        messages.info(request, "The rater identification setting was unchanged.")
+    next_url = request.POST.get("next") or reverse("appraisal:portfolio")
+    if not url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        next_url = reverse("appraisal:portfolio")
+    return redirect(next_url)
+
+
 @login_required
 @require_http_methods(["GET"])
 def exception_reviews(request: HttpRequest, pk: int) -> HttpResponse:
@@ -733,6 +813,7 @@ def exception_reviews(request: HttpRequest, pk: int) -> HttpResponse:
             "responses": responses,
             "is_appraiser": is_appraiser,
             "is_ro": _is_ro(request.user, rel.organization),
+            "unmasking_allowed": rel.organization.allow_rater_unmasking,
         },
     )
 
@@ -747,6 +828,7 @@ def exception_review_raise(request: HttpRequest, pk: int) -> HttpResponse:
     )
     if rel.appraiser_id != request.user.id:
         raise PermissionDenied("Only the appraiser can raise an exception review.")
+    _require_unmasking_opt_in(rel.organization)
     response = get_object_or_404(
         SurveyResponse, survey=rel.survey, pk=request.POST.get("response")
     )
@@ -832,6 +914,7 @@ def exception_review_decide(
         raise PermissionDenied(
             "Two-party control: the raiser cannot co-sign their own request."
         )
+    _require_unmasking_opt_in(rel.organization)
     if review.status != AppraisalExceptionReview.Status.REQUESTED:
         messages.error(request, "This exception review has already been decided.")
         return redirect("appraisal:exception_reviews", pk=rel.pk)
@@ -932,6 +1015,7 @@ def exception_review_linkage(
             "Only the appraiser and the Responsible Officer can view the "
             "disclosed linkage."
         )
+    _require_unmasking_opt_in(rel.organization)
     if review.status != AppraisalExceptionReview.Status.APPROVED:
         messages.error(
             request,
