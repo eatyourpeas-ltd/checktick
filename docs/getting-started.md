@@ -676,9 +676,9 @@ Want to run CheckTick on your own infrastructure?
 
 ### Getting Help
 
-- **Documentation**: [docs.checktick.example.com](https://github.com/eatyourpeas/checktick/tree/main/docs)
-- **GitHub Issues**: [Report bugs or request features](https://github.com/eatyourpeas/checktick/issues)
-- **Discussions**: [Ask questions](https://github.com/eatyourpeas/checktick/discussions)
+- **Documentation**: [docs.checktick.example.com](https://github.com/eatyourpeas-ltd/checktick/tree/main/docs)
+- **GitHub Issues**: [Report bugs or request features](https://github.com/eatyourpeas-ltd/checktick/issues)
+- **Discussions**: [Ask questions](https://github.com/eatyourpeas-ltd/checktick/discussions)
 - **Email**: support@checktick.example.com (for hosted instances)
 
 ---

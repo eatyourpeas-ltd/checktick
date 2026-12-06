@@ -344,9 +344,9 @@ docker compose up -d
 
 ## Getting Help
 
-- [Documentation](https://github.com/eatyourpeas/checktick/tree/main/docs) - Full guides
-- [GitHub Issues](https://github.com/eatyourpeas/checktick/issues) - Report bugs or problems
-- [GitHub Discussions](https://github.com/eatyourpeas/checktick/discussions) - Ask questions
+- [Documentation](https://github.com/eatyourpeas-ltd/checktick/tree/main/docs) - Full guides
+- [GitHub Issues](https://github.com/eatyourpeas-ltd/checktick/issues) - Report bugs or problems
+- [GitHub Discussions](https://github.com/eatyourpeas-ltd/checktick/discussions) - Ask questions
 
 ## Architecture
 

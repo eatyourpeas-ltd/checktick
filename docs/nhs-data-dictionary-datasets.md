@@ -161,7 +161,7 @@ NHS DD datasets can be used like any other dataset in CheckTick:
 For questions or issues with NHS DD datasets:
 
 1. Check the [official NHS DD website](https://www.datadictionary.nhs.uk/)
-2. Search [existing GitHub issues](https://github.com/eatyourpeas/checktick/issues)
+2. Search [existing GitHub issues](https://github.com/eatyourpeas-ltd/checktick/issues)
 3. Create a new issue using the appropriate template
 4. Contact the development team
 

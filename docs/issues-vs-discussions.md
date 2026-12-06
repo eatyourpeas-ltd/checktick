@@ -4,7 +4,7 @@ category: getting-involved
 priority: 2
 ---
 
-## 💬 Use [Discussions](https://github.com/eatyourpeas/checktick/discussions) for:
+## 💬 Use [Discussions](https://github.com/eatyourpeas-ltd/checktick/discussions) for:
 
 - **Questions**: "How do I...?", "What's the best way to...?"
 - **Help & Support**: Getting assistance with setup or configuration
@@ -12,14 +12,14 @@ priority: 2
 - **Ideas**: Brainstorming features before formal requests
 - **General**: Anything that doesn't fit the specific categories below
 
-## 🐛 Use [Issues](https://github.com/eatyourpeas/checktick/issues) for:
+## 🐛 Use [Issues](https://github.com/eatyourpeas-ltd/checktick/issues) for:
 
 - **Bug Reports**: Something is broken or not working as expected
 - **Feature Requests**: Specific, well-defined features with clear requirements
 - **Documentation**: Corrections, improvements, or missing docs
 - **Security**: Non-sensitive security discussions
 
-## 🔒 Use [Security Advisories](https://github.com/eatyourpeas/checktick/security/advisories/new) for:
+## 🔒 Use [Security Advisories](https://github.com/eatyourpeas-ltd/checktick/security/advisories/new) for:
 
 - **Vulnerabilities**: Sensitive security issues that could be exploited
 

@@ -1633,7 +1633,7 @@ AUDIT_LOG_RETENTION_YEARS = 7
 If you have questions about data governance:
 
 1. **Contact your organisation's data protection officer** (if designated)
-2. **For technical issues:** [GitHub Issues](https://github.com/eatyourpeas/checktick/issues)
+2. **For technical issues:** [GitHub Issues](https://github.com/eatyourpeas-ltd/checktick/issues)
 3. **For security concerns:** Contact your organisation administrator immediately
 
 ---

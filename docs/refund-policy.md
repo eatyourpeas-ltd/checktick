@@ -307,8 +307,8 @@ Changes do not apply retroactively to refund requests made before the change.
 For refund requests or questions about this policy:
 
 * **Email:** [support@checktick.uk](mailto:support@checktick.uk)
-* **GitHub Issues:** [https://github.com/eatyourpeas/checktick/issues](https://github.com/eatyourpeas/checktick/issues)
-* **Documentation:** [https://checktick.com/docs/](https://checktick.com/docs/)
+* **GitHub Issues:** [https://github.com/eatyourpeas-ltd/checktick/issues](https://github.com/eatyourpeas-ltd/checktick/issues)
+* **Documentation:** [https://checktick.uk/docs/](https://checktick.uk/docs/)
 
 ## 14. Dispute Resolution
 

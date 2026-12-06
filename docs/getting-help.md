@@ -10,7 +10,7 @@ This guide helps you choose the right channel for getting help or contributing t
 
 ### 🤔 I have a question or need help
 
-**Use [GitHub Discussions](https://github.com/eatyourpeas/checktick/discussions)**
+**Use [GitHub Discussions](https://github.com/eatyourpeas-ltd/checktick/discussions)**
 
 Discussions are perfect for:
 
@@ -23,7 +23,7 @@ Discussions are perfect for:
 
 ### 🐛 I found a bug or want a specific feature
 
-**Use [GitHub Issues](https://github.com/eatyourpeas/checktick/issues)**
+**Use [GitHub Issues](https://github.com/eatyourpeas-ltd/checktick/issues)**
 
 Issues are for:
 
@@ -34,7 +34,7 @@ Issues are for:
 
 ### 🔒 I found a security vulnerability
 
-**Use [GitHub Security Advisories](https://github.com/eatyourpeas/checktick/security/advisories/new)**
+**Use [GitHub Security Advisories](https://github.com/eatyourpeas-ltd/checktick/security/advisories/new)**
 
 For sensitive security issues that could be exploited.
 
@@ -195,8 +195,8 @@ When asking questions or reporting issues:
 
 - **Documentation**: <https://checktick.uk/docs/>
 - **Demo Environment**: <https://checktick.uk>
-- **Discussions**: <https://github.com/eatyourpeas/checktick/discussions>
-- **Issues**: <https://github.com/eatyourpeas/checktick/issues>
-- **Security**: <https://github.com/eatyourpeas/checktick/security/advisories/new>
+- **Discussions**: <https://github.com/eatyourpeas-ltd/checktick/discussions>
+- **Issues**: <https://github.com/eatyourpeas-ltd/checktick/issues>
+- **Security**: <https://github.com/eatyourpeas-ltd/checktick/security/advisories/new>
 
 Remember: When in doubt, start with Discussions! The community and maintainers are here to help.

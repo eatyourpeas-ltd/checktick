@@ -1290,8 +1290,8 @@ services:
 ### Getting Help
 
 - **Documentation**: Read the full docs at `/docs/`
-- **GitHub Issues**: [Report bugs](https://github.com/eatyourpeas/checktick/issues)
-- **Discussions**: [Ask questions](https://github.com/eatyourpeas/checktick/discussions)
+- **GitHub Issues**: [Report bugs](https://github.com/eatyourpeas-ltd/checktick/issues)
+- **Discussions**: [Ask questions](https://github.com/eatyourpeas-ltd/checktick/discussions)
 - **Logs**: Always check `docker compose logs` first
 
 ---

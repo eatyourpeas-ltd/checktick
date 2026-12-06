@@ -6,7 +6,7 @@ priority: 2
 
 # Privacy Notice
 
-**Last Updated: September 2026**
+**Last Updated: 6 December 2026**
 
 This Privacy Notice explains how Eatyourpeas Ltd ("we", "us", or "our"), trading as CheckTick, collects, uses, stores, and protects your personal information when you use our survey platform and services.
 
@@ -265,4 +265,4 @@ We will notify users of material changes.
 
 ---
 
-**Last Updated: 31 May 2026**
+**Last Updated: 6 December 2026**

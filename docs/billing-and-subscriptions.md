@@ -670,7 +670,7 @@ If you encounter billing issues:
 **For FREE and PRO users:**
 
 - Check the [FAQ section](/docs/getting-started/#frequently-asked-questions)
-- Visit [Community Discussions](https://github.com/eatyourpeas/checktick/discussions)
+- Visit [Community Discussions](https://github.com/eatyourpeas-ltd/checktick/discussions)
 - Email support: [support@checktick.uk](mailto:support@checktick.uk)
 
 **For ORganisaTION and ENTERPRISE users:**

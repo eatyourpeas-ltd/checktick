@@ -92,7 +92,7 @@ You can use the Outline when you already have content drafted. The Outline lets 
 
 > **Naming rules:** In the code, API, data model, and docs, sections are called `QuestionGroup`. The user-facing UI says "Section" / "Sections". The template library is "Question Bank" in the UI (navbar + page title) but `PublishedQuestionGroup` / `published_templates_list` / `/surveys/templates/` in code. Publishing action labels: "Share as template" / "Publish to Question Bank" (UI) vs `question_group_publish` view (code).
 
-**Publishing to the Question Bank:** Publishing is organisation-level only. The survey must belong to an organisation (personal surveys hide the publish action and show guidance instead). Publishing to the global, all-users library is not available in the user workflow; it is an admin-only action via the API. To get an instrument into the global library, submit it for review by emailing hello@checktick.com or by opening a GitHub issue using the template in the repository.
+**Publishing to the Question Bank:** Publishing is organisation-level only. The survey must belong to an organisation (personal surveys hide the publish action and show guidance instead). Publishing to the global, all-users library is not available in the user workflow; it is an admin-only action via the API. To get an instrument into the global library, submit it for review by emailing hello@checktick.uk or by opening a GitHub issue using the template in the repository.
 
 ## Question types
 

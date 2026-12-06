@@ -538,7 +538,7 @@ You can upgrade from one tier to another as your needs grow:
 
 - Use the in-app help system
 - Check the [User Documentation](./getting-started.md)
-- Join the [Community Discussions](https://github.com/eatyourpeas/checktick/discussions)
+- Join the [Community Discussions](https://github.com/eatyourpeas-ltd/checktick/discussions)
 
 ### For ORGANISATION and ENTERPRISE Tiers
 
@@ -598,4 +598,4 @@ You can upgrade from one tier to another as your needs grow:
 
 ### Questions?
 
-Visit our [Community Discussions](https://github.com/eatyourpeas/checktick/discussions) or check the [FAQ section](./getting-started.md#frequently-asked-questions) for common questions about account types.
+Visit our [Community Discussions](https://github.com/eatyourpeas-ltd/checktick/discussions) or check the [FAQ section](./getting-started.md#frequently-asked-questions) for common questions about account types.

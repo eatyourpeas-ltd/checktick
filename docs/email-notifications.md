@@ -711,6 +711,6 @@ Planned template improvements:
 For issues or questions:
 
 1. Check troubleshooting section above
-2. Review [GitHub issues](https://github.com/eatyourpeas/checktick/issues)
+2. Review [GitHub issues](https://github.com/eatyourpeas-ltd/checktick/issues)
 3. Consult [Mailgun documentation](https://documentation.mailgun.com/)
 4. Open a new issue with email logs and configuration (redact credentials!)

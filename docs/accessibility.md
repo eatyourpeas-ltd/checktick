@@ -241,7 +241,7 @@ The local accessibility workflow uses `Dockerfile.a11y` and `docker-compose.a11y
 
 If you encounter accessibility barriers, please:
 
-1. Open an issue on [GitHub](https://github.com/eatyourpeas/checktick/issues)
+1. Open an issue on [GitHub](https://github.com/eatyourpeas-ltd/checktick/issues)
 2. Use the label `accessibility`
 3. Include your assistive technology and browser version
 

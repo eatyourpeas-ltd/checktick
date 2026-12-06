@@ -375,7 +375,7 @@ You may **only** share downloaded data:
 **For questions about:**
 
 - **Permissions:** Contact your organisation owner
-- **Technical issues:** [GitHub Issues](https://github.com/eatyourpeas/checktick/issues)
+- **Technical issues:** [GitHub Issues](https://github.com/eatyourpeas-ltd/checktick/issues)
 - **Data policy:** See [Data Policy](/docs/data-governance-policy/)
 - **Security concerns:** Contact your Data Protection Officer immediately
 

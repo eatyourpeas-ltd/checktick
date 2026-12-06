@@ -161,8 +161,8 @@ In accordance with UK Consumer Contracts Regulations:
 
 For Organisation and Enterprise pricing enquiries:
 
-- **Email:** [sales@checktick.com](mailto:sales@checktick.com)
-- **Support:** [support@checktick.com](mailto:support@checktick.com)
+- **Email:** [sales@checktick.uk](mailto:sales@checktick.uk)
+- **Support:** [support@checktick.uk](mailto:support@checktick.uk)
 
 ---
 
