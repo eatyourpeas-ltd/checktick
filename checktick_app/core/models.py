@@ -6,6 +6,13 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+# Read-only retention window for surveys auto-closed on downgrade/lapse
+# (e.g. an expired Project pass). Matches the published terms: closed
+# surveys stay read-only and exportable for 90 days, then the standard
+# retention service soft/hard-deletes them. Upgrade within the window
+# reopens and cancels the deletion.
+DEFAULT_LAPSED_SURVEY_RETENTION_DAYS = 90
+
 User = get_user_model()
 
 
@@ -573,9 +580,24 @@ class UserProfile(models.Model):
                     is_project_premium=True,
                 ).exclude(status=Survey.Status.CLOSED)
                 for survey in premium:
+                    now = timezone.now()
                     survey.status = Survey.Status.CLOSED
+                    survey.closed_at = now
+                    # Start the retention clock: auto-closed surveys are
+                    # read-only/exportable and deleted per the retention
+                    # schedule if the account stays lapsed (Terms §4.5/§7.2).
+                    survey.deletion_date = now + timedelta(
+                        days=DEFAULT_LAPSED_SURVEY_RETENTION_DAYS
+                    )
                     survey.closed_by_downgrade = True
-                    survey.save(update_fields=["status", "closed_by_downgrade"])
+                    survey.save(
+                        update_fields=[
+                            "status",
+                            "closed_at",
+                            "deletion_date",
+                            "closed_by_downgrade",
+                        ]
+                    )
                     surveys_closed += 1
 
             # Get all active/draft surveys ordered by created_at (oldest first)
@@ -594,9 +616,22 @@ class UserProfile(models.Model):
                 surveys_to_close = active_surveys[:excess_count]
 
                 for survey in surveys_to_close:
+                    now = timezone.now()
                     survey.status = Survey.Status.CLOSED
+                    survey.closed_at = now
+                    # Start the retention clock (see the premium loop above).
+                    survey.deletion_date = now + timedelta(
+                        days=DEFAULT_LAPSED_SURVEY_RETENTION_DAYS
+                    )
                     survey.closed_by_downgrade = True
-                    survey.save(update_fields=["status", "closed_by_downgrade"])
+                    survey.save(
+                        update_fields=[
+                            "status",
+                            "closed_at",
+                            "deletion_date",
+                            "closed_by_downgrade",
+                        ]
+                    )
                     surveys_closed += 1
 
         # Perform the downgrade
@@ -645,6 +680,9 @@ class UserProfile(models.Model):
             owner=self.user,
             status=Survey.Status.CLOSED,
             closed_by_downgrade=True,
+            # Skip surveys that have already been soft/hard deleted by the
+            # retention service (past the read-only window).
+            deleted_at__isnull=True,
         ).order_by("-created_at")
 
         if not closed_surveys.exists():
@@ -666,15 +704,18 @@ class UserProfile(models.Model):
                 break
             survey.status = Survey.Status.DRAFT
             survey.closed_by_downgrade = False
-            # Clear closed_at/closed_by since the closure is being undone.
+            # Clear closed_at/closed_by since the closure is being undone,
+            # and cancel the scheduled retention deletion.
             survey.closed_at = None
             survey.closed_by = None
+            survey.deletion_date = None
             survey.save(
                 update_fields=[
                     "status",
                     "closed_by_downgrade",
                     "closed_at",
                     "closed_by",
+                    "deletion_date",
                 ]
             )
             reopened += 1

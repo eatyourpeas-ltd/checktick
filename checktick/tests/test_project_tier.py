@@ -235,6 +235,64 @@ def test_expiry_downgrade_closes_premium_survey():
 
 
 @pytest.mark.django_db
+def test_expiry_downgrade_schedules_90_day_deletion_and_reopen_cancels_it():
+    """The read-only window is not indefinite: auto-closed surveys enter the
+    retention pipeline (deletion_date = closure + 90 days), are skipped by
+    reopen once soft-deleted, and have the scheduled deletion cancelled when
+    the account is renewed inside the window (Terms §4.5 / §7.2)."""
+    from checktick_app.core.models import DEFAULT_LAPSED_SURVEY_RETENTION_DAYS
+    from checktick_app.surveys.services.retention_service import RetentionService
+
+    user = _make_user("projretention", tier="project")
+    _activate_pass(user.profile)
+    premium = Survey.objects.create(
+        owner=user, name="Premium", slug="projret-premium", is_project_premium=True
+    )
+
+    # Lapse: the downgrade closes the premium survey and schedules deletion.
+    user.profile.force_downgrade_tier(UserProfile.AccountTier.FREE)
+    premium.refresh_from_db()
+    assert premium.closed_at is not None
+    expected = premium.closed_at + timedelta(days=DEFAULT_LAPSED_SURVEY_RETENTION_DAYS)
+    assert premium.deletion_date is not None
+    assert abs((premium.deletion_date - expected).total_seconds()) < 60
+
+    # It is picked up by the retention service once the window passes...
+    Survey.objects.filter(pk=premium.pk).update(
+        deletion_date=timezone.now() - timedelta(days=1)
+    )
+    stats = RetentionService.process_automatic_deletions()
+    premium.refresh_from_db()
+    assert stats["soft_deleted"] == 1
+    assert premium.deleted_at is not None
+
+    # ...and renewal after soft deletion does NOT resurrect it.
+    _activate_pass(user.profile)
+    premium.refresh_from_db()
+    assert premium.status == Survey.Status.CLOSED  # still closed
+    assert Survey.objects.filter(pk=premium.pk, deleted_at__isnull=True).count() == 0
+
+
+@pytest.mark.django_db
+def test_renewal_inside_window_reopens_and_cancels_scheduled_deletion():
+    user = _make_user("projcancel", tier="project")
+    _activate_pass(user.profile)
+    premium = Survey.objects.create(
+        owner=user, name="Premium", slug="projcancel-premium", is_project_premium=True
+    )
+    user.profile.force_downgrade_tier(UserProfile.AccountTier.FREE)
+    premium.refresh_from_db()
+    assert premium.deletion_date is not None
+
+    # Renew inside the read-only window: reopen cancels the deletion.
+    _activate_pass(user.profile)
+    premium.refresh_from_db()
+    assert premium.status == Survey.Status.DRAFT
+    assert premium.deletion_date is None
+    assert premium.closed_at is None
+
+
+@pytest.mark.django_db
 def test_renewal_reopens_premium_survey():
     user = _make_user("projreopen", tier="project")
     _activate_pass(user.profile)
