@@ -14,11 +14,18 @@ This is a friendly reminder that your {{ tier_name }} access on {{ brand_title }
 {% endif %}
 
 ### Want to Keep Your {{ tier_name }} Features?
+{% if tier == "project" %}
+Your Project pass is a one-off purchase, so there is no subscription to renew.
+You can buy a new pass (one per account per 12 months) or upgrade to Individual
+Pro at any time before it ends:
 
+- [Buy a new pass or upgrade]({{ site_url }}/pricing/)
+{% else %}
 You can renew your access at any time before it ends:
 
 - [Renew your subscription]({{ site_url }}/subscription/)
 - [View plans]({{ site_url }}/pricing/)
+{% endif %}
 
 ### Need More Time?
 

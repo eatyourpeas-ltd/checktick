@@ -363,6 +363,9 @@
                             <input type="hidden" name="billing_cycle" value="monthly" />
                             <button type="submit" class="btn btn-secondary btn-block">{% trans "Buy Project Pass" %}</button>
                         </form>
+                        <p class="text-xs text-base-content/70 mt-2">
+                            {% trans "Paid by Direct Debit: a single payment of £49 — nothing further will be taken unless you later choose to upgrade. You can cancel the mandate with your bank at any time." %}
+                        </p>
                         {% else %}
                         <a href="{% url 'core:subscription_portal' %}" class="btn btn-outline btn-block">{% trans "Manage Subscription" %}</a>
                         {% endif %}
@@ -1199,6 +1202,12 @@
                                 >
                             </th>
                             <th class="text-center">
+                                {% trans "Project Pass" %}<br /><span
+                                    class="text-xs font-normal"
+                                    >(£49 one-off · 6 months)</span
+                                >
+                            </th>
+                            <th class="text-center">
                                 {% trans "Individual Pro" %}<br /><span
                                     class="text-xs font-normal"
                                     >(Unlimited)</span
@@ -1213,13 +1222,19 @@
                             <th class="text-center">
                                 {% trans "Team Medium" %}<br /><span
                                     class="text-xs font-normal"
-                                    >(10 members)</span
+                                    >(15 members)</span
                                 >
                             </th>
                             <th class="text-center">
                                 {% trans "Team Large" %}<br /><span
                                     class="text-xs font-normal"
-                                    >(20 members)</span
+                                    >(50 members)</span
+                                >
+                            </th>
+                            <th class="text-center">
+                                {% trans "Appraisal" %}<br /><span
+                                    class="text-xs font-normal"
+                                    >(Organisation add-on)</span
                                 >
                             </th>
                             <th class="text-center">
@@ -1233,16 +1248,20 @@
                                 {% trans "Active Surveys" %}
                             </td>
                             <td class="text-center">3</td>
+                            <td class="text-center">4 <span class="text-xs">(1 premium)</span></td>
                             <td class="text-center">∞</td>
                             <td class="text-center">50</td>
                             <td class="text-center">50</td>
                             <td class="text-center">50</td>
+                            <td class="text-center">∞</td>
                             <td class="text-center">∞</td>
                         </tr>
                         <tr>
                             <td class="font-semibold">
                                 {% trans "Responses per Survey" %}
                             </td>
+                            <td class="text-center">∞</td>
+                            <td class="text-center">∞</td>
                             <td class="text-center">∞</td>
                             <td class="text-center">∞</td>
                             <td class="text-center">∞</td>
@@ -1260,12 +1279,16 @@
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
+                            <td class="text-center">✓</td>
+                            <td class="text-center">✓</td>
                         </tr>
                         <tr>
                             <td class="font-semibold">
                                 {% trans "API Access" %}
                             </td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
@@ -1282,12 +1305,16 @@
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
+                            <td class="text-center">✓</td>
+                            <td class="text-center">✓</td>
                         </tr>
                         <tr>
                             <td class="font-semibold">
                                 {% trans "Patient Data Templates" %}
                             </td>
                             <td class="text-center">—</td>
+                            <td class="text-center">✓ <span class="text-xs">(premium survey)</span></td>
+                            <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
@@ -1299,6 +1326,8 @@
                                 {% trans "Dataset Creation & Sharing" %}
                             </td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
@@ -1315,6 +1344,8 @@
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
+                            <td class="text-center">✓</td>
+                            <td class="text-center">✓</td>
                         </tr>
                         <tr>
                             <td class="font-semibold">
@@ -1322,9 +1353,11 @@
                             </td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
                             <td class="text-center">5</td>
-                            <td class="text-center">10</td>
-                            <td class="text-center">20</td>
+                            <td class="text-center">15</td>
+                            <td class="text-center">50</td>
+                            <td class="text-center">Custom</td>
                             <td class="text-center">∞</td>
                         </tr>
                         <tr>
@@ -1333,6 +1366,8 @@
                             </td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">✓ Full</td>
                             <td class="text-center">✓ Full</td>
                             <td class="text-center">✓ Full</td>
                             <td class="text-center">✓ Full</td>
@@ -1344,6 +1379,8 @@
                             </td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">∞</td>
                             <td class="text-center">∞</td>
                             <td class="text-center">∞</td>
                             <td class="text-center">∞</td>
@@ -1355,6 +1392,8 @@
                             </td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
@@ -1366,6 +1405,8 @@
                             </td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
@@ -1380,6 +1421,8 @@
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">✓</td>
                             <td class="text-center">✓</td>
                         </tr>
                         <tr>
@@ -1391,12 +1434,16 @@
                             <td class="text-center">Basic</td>
                             <td class="text-center">Basic</td>
                             <td class="text-center">Basic</td>
+                            <td class="text-center">Basic</td>
+                            <td class="text-center">Advanced</td>
                             <td class="text-center">Advanced</td>
                         </tr>
                         <tr>
                             <td class="font-semibold">
                                 {% trans "Self-Hosted Option" %}
                             </td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">—</td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
@@ -1413,12 +1460,16 @@
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">—</td>
                             <td class="text-center">✓ Platform Level</td>
                         </tr>
                         <tr>
                             <td class="font-semibold">
                                 {% trans "Branding Options" %}
                             </td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">—</td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
@@ -1435,10 +1486,36 @@
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
                             <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">—</td>
                             <td class="text-center">✓</td>
+                        </tr>
+                        <tr>
+                            <td class="font-semibold">
+                                {% trans "Appraisal Workflow (360° feedback)" %}
+                            </td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">—</td>
+                            <td class="text-center">✓ Included</td>
+                            <td class="text-center">—</td>
                         </tr>
                     </tbody>
                 </table>
+                <p class="text-sm text-base-content/70 mt-4">
+                    {% trans "Project Pass: £49 one-off for 6 months — one designated premium survey with patient-data templates and all layouts, plus the free tier's 3 surveys. No auto-renewal; one pass per account per rolling 12 months." %}
+                </p>
+                <p class="text-sm text-base-content/70 mt-2">
+                    {% trans "Appraisal is an Organisation add-on for GMC-style multisource (360°) feedback, priced per clinician seat per year: £15 ex VAT (from £12 at 100+ seats, £9 at 500+), minimum £1,000 per year ex VAT, by invoice. Patients and colleague raters are respondents and use no seats." %}
+                    <a
+                                            href="mailto:hello@checktick.uk?subject=Appraisal%20Enquiry"
+                                            class="link"
+                                            >{% trans "Contact us" %}</a
+                                        >.
+                </p>
             </div>
         </div>
     </div>

@@ -10,6 +10,17 @@ CheckTick supports GMC-style multi-source feedback (360° appraisal) for organis
 
 The workflow is built on the same principles as everything else in CheckTick: responses are encrypted at rest, access is controlled by roles, and every sensitive action is logged. What appraisal adds is a governance structure around those primitives — one survey per doctor per appraisal cycle, feedback from patients, colleagues and the doctor themselves, and a report that only the appraiser can release.
 
+> **What CheckTick is — and is not.** CheckTick is a survey and reporting tool. It supports
+> the mechanics of multisource feedback (collection, encryption, controlled access, and a
+> versioned report snapshot) but it does **not** make clinical or fitness-to-practise
+> judgments. The Responsible Officer remains solely responsible for appraisal and
+> revalidation decisions, for the appointment of appraisers, and for any action taken on
+> an exception review. Reports are released by the appraiser and used as released; they
+> are not medical records and are not a substitute for the organisation's appraisal
+> policy. Organisations must satisfy themselves — including completing a Data Protection
+> Impact Assessment with their DPO — before using the workflow with identifiable data.
+> This wording is pending legal review and may change.
+
 ## For the Responsible Officer and the organisation
 
 ### What you get
