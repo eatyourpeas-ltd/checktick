@@ -1221,8 +1221,8 @@ def send_organisation_invoice_email(organisation, payment) -> bool:
     from datetime import timedelta
 
     logger.info(
-        f"Sending organisation invoice email to {organisation.billing_contact_email} "
-        f"for invoice {payment.invoice_number}"
+        "Sending organisation invoice email "
+        f"(organisation: {organisation.pk}, invoice: {payment.invoice_number})"
     )
 
     branding = get_platform_branding()

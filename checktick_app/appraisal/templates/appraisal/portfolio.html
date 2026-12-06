@@ -31,7 +31,7 @@
           {% csrf_token %}
           <input type="hidden" name="organization" value="{{ org.pk }}" />
           <input type="hidden" name="allow" value="{% if org.allow_rater_unmasking %}0{% else %}1{% endif %}" />
-          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          <input type="hidden" name="next_name" value="portfolio" />
           {% if org.allow_rater_unmasking %}
           <button type="submit" class="btn btn-outline btn-warning btn-sm">{% trans "Opt out" %}</button>
           {% else %}

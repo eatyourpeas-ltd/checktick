@@ -22,7 +22,6 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import slugify
 from django.views.decorators.http import require_http_methods
 
@@ -766,14 +765,18 @@ def unmasking_opt_in(request: HttpRequest) -> HttpResponse:
         )
     else:
         messages.info(request, "The rater identification setting was unchanged.")
-    next_url = request.POST.get("next") or reverse("appraisal:portfolio")
-    if not url_has_allowed_host_and_scheme(
-        url=next_url,
-        allowed_hosts={request.get_host()},
-        require_https=request.is_secure(),
-    ):
-        next_url = reverse("appraisal:portfolio")
-    return redirect(next_url)
+
+    # Redirect target is rebuilt server-side from a fixed allowlist —
+    # never from a user-supplied URL string (CodeQL: untrusted redirect).
+    rel_pk_raw = request.POST.get("rel_pk")
+    if request.POST.get("next_name") == "exception_reviews" and rel_pk_raw:
+        try:
+            return redirect(
+                reverse("appraisal:exception_reviews", kwargs={"pk": int(rel_pk_raw)})
+            )
+        except ValueError:
+            pass
+    return redirect("appraisal:portfolio")
 
 
 @login_required
