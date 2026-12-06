@@ -313,7 +313,7 @@
                     <p class="text-sm text-base-content">{% trans "one-off for 6 months" %}</p>
                     <p class="text-xs text-base-content">{% trans "inc. VAT · no auto-renewal" %}</p>
                     {% if project_saving_percent %}
-                    <p class="text-xs text-success mt-1 font-semibold">{% blocktrans with saving=project_saving_percent %}{{ saving }}% cheaper than 6 months of Pro{% endblocktrans %}</p>
+                    <p class="mt-1"><span class="badge badge-success badge-sm">{% blocktrans with saving=project_saving_percent %}{{ saving }}% cheaper than 6 months of Pro{% endblocktrans %}</span></p>
                     {% endif %}
                 </div>
 
