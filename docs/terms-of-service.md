@@ -62,10 +62,12 @@ CheckTick offers six account tiers:
 ### 2.5 ORGANISATION Tier
 
 * All TEAM features
+* All ORGANISATION features
 * Unlimited surveys and collaborators per survey
 * Viewer role for read-only access
 * Organisation-level encryption key management
 * Priority email support
+* Optional **Appraisal add-on** for GMC-style multisource feedback (see section 5.4)
 * Requires a bespoke per-seat subscription
 
 ### 2.6 ENTERPRISE Tier
@@ -147,7 +149,8 @@ The PROJECT tier is a one-off purchase rather than a subscription:
 * The pass is limited to one per account per rolling 12 months
 * Access to premium features ends 6 months after payment; the premium survey is then closed (read-only) with export always available
 * For 90 days after access ends, you can buy a new pass or upgrade to restore full access — auto-closed surveys reopen
-* After the 90-day grace period, the account reverts to FREE tier; survey data is retained in read-only form and remains exportable — it is not deleted
+* After the 90-day grace period, the account reverts to FREE tier and your closed survey data remains in read-only form, with export always available, for the remainder of the applicable retention period. If we cannot re-engage you after that, it is deleted in line with our Data Governance and retention policies (see section 7.2)
+* The Project pass is offered to consumers as well as to organisations: buying a single pass for your own use is a **consumer purchase**, and the 14-day right to cancel described in section 4.5 applies in full
 * All fees are non-refundable except as stated in our Refund Policy, including the 14-day consumer right to cancel that applies to initial purchases
 
 ### 4.6 Promotional Pricing
@@ -156,6 +159,17 @@ The PROJECT tier is a one-off purchase rather than a subscription:
 * A subscription is continuous while it renews without a lapse in billing; a cancellation, expiry, or lapse for non-payment ends the lock
 * If a locked subscription ends and you subscribe again, the then-current list price applies
 * Promotions apply only to the tiers stated in the promotion's terms and may exclude one-off purchases such as the Project pass
+
+### 4.7 Organisations and Appraisal (Invoiced Customers)
+
+Organisation and Appraisal contracts are quoted and invoiced rather than self-serve:
+
+* Quotes are provided **excluding VAT**; VAT is charged on the invoice itself, which shows the net amount, the VAT amount, and the total including VAT
+* Invoices are issued annually in advance, with a minimum commitment of **£1,000 per year (ex VAT)** unless a different minimum is agreed in writing
+* Payment is due within 30 days of the invoice date, by bank transfer, quoting the invoice number as the payment reference
+* **14-day cooling-off period:** the same right to cancel within 14 days of purchase that applies to consumers applies to all invoiced customers. If you cancel within 14 days of the invoice date, we refund the invoice in full and deactivate the organisation. After 14 days, fees are non-refundable except as stated in our Refund Policy
+* If an invoice remains unpaid: paid features are frozen (read-only access), your data is retained in read-only form — with export always available — for **90 days**, and if there is still no payment or contact after that, the organisation is terminated and data is removed in line with section 7.2 and our retention policies
+* Seat counts and pricing are agreed in the quote; adding seats mid-term is pro-rated or credited at renewal, as agreed in the quote
 
 ## 5. Use of the Service
 
@@ -198,6 +212,15 @@ When collecting personal data, health data, or other sensitive information, you 
 * Implement appropriate safeguards for sensitive data
 
 **Important**: CheckTick provides encryption tools, but **you remain the data controller** and are solely responsible for ensuring lawful and appropriate use of the Service.
+
+### 5.4 Appraisal and Multisource Feedback (Organisation tier)
+
+The optional Appraisal workflow supports GMC-style multisource (360°) feedback within an organisation. Its scope of responsibility is deliberately narrow:
+
+* **CheckTick runs the mechanics, not the judgment.** The Service collects feedback, encrypts and stores responses, controls access by role, and produces a versioned report at release. It does **not** assess anyone's fitness to practise, does not make clinical or appraisal decisions, and is not part of any regulatory process. The Responsible Officer and the organisation remain solely responsible for all appraisal and revalidation decisions and for any action taken on the content of feedback or reports
+* **Rater anonymity is protected by default and unmasking is opt-in.** Colleague responses are pseudonymous. A response can only be linked back to a rater through the exception-review process, which requires the co-signature of both the appraiser and the Responsible Officer — and, additionally, only where the organisation's Responsible Officer has explicitly opted in to allowing identification of raters. If the organisation has not opted in, responses can never be linked to a rater through the Service
+* **The opt-in choice belongs to the organisation.** The decision whether to allow unmasking — and any decision to raise, co-sign, or act on an exception review — is made and owned by the Responsible Officer and the organisation, in accordance with their own appraisal policy. CheckTick provides and audits the mechanism but does not advise on, approve, or accept responsibility for either course of action
+* The full workflow, including encryption key custody and audit logging, is described in our Appraisal documentation, and the data protection implications (including the pseudonymous collection of feedback about identifiable clinicians) are described in our Privacy Notice
 
 ## 6. Data Protection and Your Responsibilities
 
@@ -293,7 +316,7 @@ See our Data Governance documentation for detailed guidance on these requirement
 
 * Active survey data is retained while your account is active
 * The retention clock starts when **you** close a survey: closed surveys are automatically deleted after the retention period expires (default: 6 months, maximum: 24 months)
-* Surveys that **we** auto-close (for example when a subscription or Project pass expires and the account is downgraded) are **not** auto-deleted: they remain in read-only form with export always available until you close or delete them, or your account is terminated
+* Surveys that **we** auto-close (for example when a subscription or Project pass expires and the account is downgraded) are **not** auto-deleted: they remain in read-only form with export always available. If the account is subsequently renewed or upgraded, they reopen; if the account stays lapsed and we cannot re-engage you, they are eventually deleted in line with the standard retention period and our Data Governance documentation
 * Deleted surveys may be retained in encrypted backups for up to 90 days
 * After account termination, data may be retained as required by law
 * You will receive warnings before automatic deletion (at 1 month, 1 week, and 1 day)

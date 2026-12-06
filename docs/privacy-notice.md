@@ -225,7 +225,16 @@ Receipt tokens are used to identify responses without revealing identity. They a
 
 Tokens are shown once on the thank-you page after submission. If the participant loses the token, we cannot identify their response for deletion. Participants can optionally email the token to themselves — the email address is used only to send that one email and is not stored on our servers: it never appears in our logs and no copy of the sent email is kept (our sending mailbox is configured not to save sent items). Delivery is handled by Microsoft 365, which processes the message to deliver it and may retain transport metadata for a limited period under its standard service terms.
 
-### 11.5 Saving Progress
+### 11.5 Appraisal Surveys (Multisource Feedback)
+
+In appraisal surveys run by an organisation, colleague responses are **pseudonymous**: the system knows which invitation token produced which response, but reports never display that linkage, and responses are stored encrypted at rest.
+
+- **By default, rater identity cannot be disclosed.** An organisation's Responsible Officer must explicitly opt in before rater identification is even possible. If the organisation has not opted in, responses can never be linked to a rater through the Service.
+- **If the organisation has opted in**, a linkage may be disclosed only through an exception review co-signed by both the appraiser and the Responsible Officer, and only for the limited purposes the organisation has defined in its own appraisal policy (for example, a patient-safety concern). Every step — the request, the co-signature, and each view of the linkage — is audit-logged.
+- The decision to opt in, and any decision to unmask a rater, is taken by the organisation alone. CheckTick provides the mechanism, logs its use, and exercises no judgment about whether identification is appropriate.
+- If you are a colleague rater and want to know whether your organisation has opted in to possible identification, or how your response will be handled, ask the organisation running the appraisal. This notice describes the platform; the organisation is the controller of appraisal survey data.
+
+### 11.6 Saving Progress
 
 Participants can save their progress and resume later:
 
@@ -235,7 +244,7 @@ Participants can save their progress and resume later:
 
 Survey creators can disable progress saving for individual surveys via the publication workflow ("Allow participants to save progress and resume later" toggle).
 
-### 11.6 Dispute Resolution
+### 11.7 Dispute Resolution
 
 We may:
 
@@ -243,7 +252,7 @@ We may:
 * Restrict processing
 * Escalate issues
 
-### 11.7 Complaints
+### 11.8 Complaints
 
 You may complain to:
 

@@ -53,14 +53,18 @@ Access is controlled by roles, and the appraisal workflow uses them precisely:
 
 The appraisee's role is deliberately scoped: they are the subject of the feedback, so they have no path to the responses — not a hidden one, not a settings toggle. The encryption key custody makes "the appraisee cannot see the results" a fact of the system.
 
-### Unmasking a rater: two-party control
+### Unmasking a rater: opt-in plus two-party control
 
-Colleague responses are pseudonymous — the system knows which invitation token produced which response, but **nothing in the reporting ever shows that linkage**. In the rare case where a response indicates a serious risk (patient safety, fitness to practise) and the rater needs to be identified, the workflow requires two people:
+Colleague responses are pseudonymous — the system knows which invitation token produced which response, but **nothing in the reporting ever shows that linkage**. Disclosing it requires two independent things:
 
-1. The **appraiser raises an exception review**, stating which response and why.
-2. The **Responsible Officer co-signs** it. The appraiser cannot approve their own request, even if they hold organisation admin rights.
+1. The organisation's **Responsible Officer must have opted in** to allowing raters to be identified. If the organisation has not opted in, responses can never be linked to a rater through CheckTick — no workflow exists that can do it.
+2. The **exception review** — two-party control even where unmasking is permitted:
+   1. The **appraiser raises an exception review**, stating which response and why.
+   2. The **Responsible Officer co-signs** it. The appraiser cannot approve their own request, even if they hold organisation admin rights.
 
-Only when the RO has co-signed is the linkage visible — and only to the appraiser and the RO. The appraisee never sees that an exception review happened; the released report records only that one occurred, never its content. Every step — the request, the co-signature, and each view of the disclosed linkage — is written to the audit trail.
+Only when the RO has opted in and co-signed is the linkage visible — and only to the appraiser and the RO. The appraisee never sees that an exception review happened; the released report records only that one occurred, never its content. Every step — the request, the co-signature, and each view of the disclosed linkage — is written to the audit trail.
+
+The decision to opt in, and any decision to unmask a rater, belongs to the organisation and must follow its own appraisal policy and the advice of its DPO. CheckTick provides and audits the mechanism; it does not advise on, approve, or take responsibility for either course of action. The circumstances in which raters may be identified must also be stated to raters in the organisation's privacy information.
 
 Because the RO and appraiser are rarely in the same room, the workflow notifies by email: the RO is told when a review awaits their co-signature (the reason is not included in the email — they read it after signing in), and the appraiser is told of the decision.
 
@@ -83,7 +87,7 @@ Your appraisal survey gathers feedback about your practice from patients, collea
 
 **What you do.** Your appraiser creates your survey and adds you as its **distributor**. From the Surveys page you will see it under "Distributing": you can generate the invitation tokens and QR codes, send them to your colleagues and patients, and watch the completion counts rise. When your appraiser releases your report, you can view it — exactly as released, including how your own self-assessment compares with everyone else's ratings.
 
-**What you cannot do — and why that protects you.** You cannot read the individual responses, and you cannot alter them. The survey belongs to your appraiser and is encrypted with your organisation's key; you hold no key to it. That means the feedback in your report is what your colleagues and patients actually said — nobody can edit it, and neither can you. If a response ever indicates a serious risk and your appraiser needs to identify which colleague gave it, that can only happen with your Responsible Officer's explicit co-signature, and the whole exchange is audit-logged. You will never be asked to approve or witness it.
+**What you cannot do — and why that protects you.** You cannot read the individual responses, and you cannot alter them. The survey belongs to your appraiser and is encrypted with your organisation's key; you hold no key to it. That means the feedback in your report is what your colleagues and patients actually said — nobody can edit it, and neither can you. If a response ever indicates a serious risk and your appraiser needs to identify which colleague gave it, that can only happen where your organisation has opted in to identifying raters **and** your Responsible Officer has given explicit co-signature, and the whole exchange is audit-logged. You will never be asked to approve or witness it.
 
 **Your self-assessment.** You will receive a single-use token to complete your own ratings on the same items your colleagues rate. Your answers are compared with theirs in the released report — often the most useful part of the appraisal, because it shows where your view of your practice differs from the view of those you work with and treat.
 
