@@ -1181,3 +1181,47 @@ def test_exceptions_page_shows_opt_in_state_to_ro(
     resp = client.get(reverse("appraisal:exception_reviews", kwargs={"pk": rel.pk}))
     assert resp.status_code == 200
     assert "Rater identification is permitted" in resp.content.decode()
+
+
+@pytest.mark.django_db
+def test_tokens_page_shows_org_opt_in_status_to_raters(
+    client, org, memberships, appraiser, appraisee, instrument
+):
+    """Raters (and the distributing appraisee) see the organisation's
+    rater-identification status on the tokens page, with a link to the
+    privacy notice (Terms §5.4, Privacy Notice §11.5)."""
+    client.force_login(appraiser)
+    client.post(
+        reverse("appraisal:relationship_create"),
+        {"appraisee": appraisee.pk, "instrument": instrument.pk, "cycle_year": 2026},
+    )
+    rel = AppraisalRelationship.objects.get(appraisee=appraisee)
+    tokens_url = reverse("surveys:tokens", kwargs={"slug": rel.survey.slug})
+
+    client.force_login(appraisee)
+
+    org.allow_rater_unmasking = False
+    org.save()
+    html = client.get(tokens_url).content.decode()
+    assert "appraisal" in html
+    assert "has not opted in" in html
+    assert "can never be linked back to you" in html
+    assert "/docs/privacy-notice/" in html
+
+    org.allow_rater_unmasking = True
+    org.save()
+    html = client.get(tokens_url).content.decode()
+    assert "has opted in" in html
+    assert "co-signed by both the appraiser and the Responsible Officer" in html
+
+    # Non-appraisal surveys are unaffected: no notice either way.
+    plain = Survey.objects.create(
+        owner=appraiser, name="Plain", slug="plain-tokens-notice"
+    )
+    SurveyMembership.objects.create(
+        survey=plain, user=appraisee, role=SurveyMembership.Role.DISTRIBUTOR
+    )
+    html = client.get(
+        reverse("surveys:tokens", kwargs={"slug": plain.slug})
+    ).content.decode()
+    assert "opted in" not in html
