@@ -422,7 +422,16 @@ def healthz(request):
         from checktick_app.surveys.vault_client import get_vault_client
 
         vault_health = get_vault_client().health_check()
-        if vault_health.get("sealed"):
+        # Check "error" BEFORE "sealed": on a transient failure (DNS blip,
+        # timeout, TLS error) health_check() returns sealed=True alongside the
+        # error, so a sealed-first check misreports an unreachable Vault as
+        # sealed and masks the real cause in logs/alerts.
+        if vault_health.get("error"):
+            logger.error("healthz: Vault error: %s", vault_health["error"])
+            status["vault"] = "unreachable"
+            status["status"] = "degraded"
+            http_status = 503
+        elif vault_health.get("sealed"):
             logger.error("healthz: Vault is sealed")
             status["vault"] = "sealed"
             status["status"] = "degraded"
@@ -430,11 +439,6 @@ def healthz(request):
         elif not vault_health.get("initialized"):
             logger.warning("healthz: Vault is not initialized")
             status["vault"] = "uninitialized"
-            status["status"] = "degraded"
-            http_status = 503
-        elif vault_health.get("error"):
-            logger.error("healthz: Vault error: %s", vault_health["error"])
-            status["vault"] = "unreachable"
             status["status"] = "degraded"
             http_status = 503
     except Exception as e:
