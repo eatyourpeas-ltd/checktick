@@ -37,7 +37,7 @@ Templates read SRI values from this manifest via template context (`cdn_assets.*
 | HTMX | 2.0.11 | `checktick_app/static/js/htmx.min.js` | Dynamic HTML updates without JavaScript |
 | SortableJS | 1.15.7 | `checktick_app/static/js/sortable.min.js` | Drag-and-drop reordering |
 | axe-core | 4.14.1 | `checktick_app/static/js/axe-core.min.js` | WCAG accessibility testing |
-| ReDoc | 3.2.0 | `checktick_app/static/js/redoc.standalone.min.js` | OpenAPI interactive documentation |
+| ReDoc | 3.3.0 | `checktick_app/static/js/redoc.standalone.min.js` | OpenAPI interactive documentation |
 | NHS Frontend | 10.7.2 | `checktick_app/static/css/nhsuk-frontend.min.css` | NHS design system styling |
 <!-- CDN_LIBRARIES_TABLE:END -->
 
@@ -64,10 +64,10 @@ sha384-pAVIuzMQbJcj7JX9XYTtp8sSNh3OvFXn0g9ldX+lANHPoXFdYVKw/2G1gS/eU62A
 sha384-xt1SFg49QaDwsyt0Xfs2XAyBtYPClXl3X2q5OOLeGAUmq9jZTYIMdztpF99WdhiH
 ```
 
-### ReDoc 3.2.0
+### ReDoc 3.3.0
 
 ```text
-sha384-soePwl0x1c2YjeKh+y64SAmVdaWUku+jlcELfXN/40dlTLEP+0/c3Bn+NrkOjL19
+sha384-Rfu16aiv7fZU3kQ8ylXhha2QJ0QpWkhSVC7wp2Ri8A2F2rY900eOn0XRsjnugbpa
 ```
 
 ### NHS Frontend 10.7.2
