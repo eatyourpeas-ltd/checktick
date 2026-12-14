@@ -34,10 +34,10 @@
       "key": "redoc",
       "name": "ReDoc",
       "npm_package": "redoc",
-      "version": "3.2.0",
+      "version": "3.3.0",
       "static_file": "js/redoc.standalone.min.js",
       "source_path": "bundles/redoc.standalone.js",
-      "sri": "sha384-soePwl0x1c2YjeKh+y64SAmVdaWUku+jlcELfXN/40dlTLEP+0/c3Bn+NrkOjL19",
+      "sri": "sha384-Rfu16aiv7fZU3kQ8ylXhha2QJ0QpWkhSVC7wp2Ri8A2F2rY900eOn0XRsjnugbpa",
       "purpose": "OpenAPI interactive documentation"
     },
     {
