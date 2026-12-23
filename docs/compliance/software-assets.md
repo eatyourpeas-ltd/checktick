@@ -79,7 +79,7 @@ locked in `poetry.lock` for reproducible builds.
 
 ### Active Vulnerability Exceptions
 
-See `vulnerability-patch-log.md` §1 for the canonical, maintained list of active exceptions. The exceptions there are all dev-only transitive dependencies of isolated pre-commit tooling (`ggshield`/`pip-audit`); none ship to production.
+See `vulnerability-patch-log.md` §1 for the canonical, maintained list of active exceptions. Dev-only exceptions are transitive dependencies of isolated pre-commit tooling (`ggshield`/`pip-audit`) and do not ship to production. Any exception covering a production dependency (currently `pillow` CVE-2026-137940, pending an upstream patched release) is recorded there with its justification and review date.
 
 ---
 
