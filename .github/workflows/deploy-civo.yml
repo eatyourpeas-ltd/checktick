@@ -115,8 +115,21 @@ jobs:
           NS: ${{ inputs.namespace }}
           TAG: ${{ inputs.image-tag }}
         run: |
-          kubectl -n "$NS" set image deployment/checktick-web \
-            web="${IMAGE}:${TAG}"
+          # A tag can be re-published with new content (e.g. a dependency
+          # bump without a version bump). `set image` with the tag already
+          # configured is a no-op, so pods keep the old digest and the Service
+          # ends up serving mixed builds (seen 2026-12-24: two builds of
+          # 0.35.2 with different baked CSS hashes -> stylesheet 404s). Restart
+          # instead so every pod re-pulls the current digest.
+          CURRENT_IMAGE="$(kubectl -n "$NS" get deploy checktick-web \
+            -o jsonpath='{.spec.template.spec.containers[0].image}')"
+          if [ "$CURRENT_IMAGE" = "${IMAGE}:${TAG}" ]; then
+            echo "${IMAGE}:${TAG} already configured — restarting to pick up the current digest"
+            kubectl -n "$NS" rollout restart deployment/checktick-web
+          else
+            kubectl -n "$NS" set image deployment/checktick-web \
+              web="${IMAGE}:${TAG}"
+          fi
 
       - name: Wait for rollout (readiness-gated, zero downtime)
         env:
@@ -303,8 +316,16 @@ jobs:
           NS: ${{ inputs.namespace }}
           TAG: ${{ inputs.image-tag }}
         run: |
-          kubectl -n "$NS" set image deployment/checktick-staging-web \
-            web="${IMAGE}:${TAG}"
+          # Same re-published-tag guard as the prod job above.
+          CURRENT_IMAGE="$(kubectl -n "$NS" get deploy checktick-staging-web \
+            -o jsonpath='{.spec.template.spec.containers[0].image}')"
+          if [ "$CURRENT_IMAGE" = "${IMAGE}:${TAG}" ]; then
+            echo "${IMAGE}:${TAG} already configured — restarting to pick up the current digest"
+            kubectl -n "$NS" rollout restart deployment/checktick-staging-web
+          else
+            kubectl -n "$NS" set image deployment/checktick-staging-web \
+              web="${IMAGE}:${TAG}"
+          fi
 
       - name: Wait for staging rollout (readiness-gated)
         env:
