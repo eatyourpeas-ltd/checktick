@@ -52,9 +52,19 @@ jobs:
               CHANGED=$(git diff --name-only "$BEFORE_SHA" "${{ github.sha }}" | grep -Fx "pyproject.toml" || true)
             fi
 
-            if [[ -n "$CHANGED" ]]; then
+            # Publish only when the app VERSION changed. Any pyproject.toml edit
+            # used to re-publish the same tag with different content, so pods
+            # that pulled at different times ran different builds under one
+            # tag (seen 2026-12-24 with 0.35.2). Dependency bumps must come
+            # with a version bump to be released.
+            VERSION_AT="$(git show "${{ github.sha }}":pyproject.toml | grep -E '^version *= ' | head -1)"
+            VERSION_BEFORE="$(git show "${BEFORE_SHA}":pyproject.toml 2>/dev/null | grep -E '^version *= ' | head -1)"
+            if [[ -n "$CHANGED" && "$VERSION_AT" != "$VERSION_BEFORE" ]]; then
               SHOULD_PUBLISH=true
               REASON="main-version-change"
+            elif [[ -n "$CHANGED" ]]; then
+              SHOULD_PUBLISH=false
+              REASON="main-pyproject-change-without-version-bump"
             else
               SHOULD_PUBLISH=false
               REASON="main-no-version-change"
