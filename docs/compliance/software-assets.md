@@ -6,7 +6,7 @@ category: dspt-4-managing-access
 # Software Asset & Configuration Register
 
 **Version:** 2.0
-**Last Updated:** July 2026
+**Last Updated:** December 2026
 **Owner:** CTO
 
 ## 1. Asset Management Process
@@ -36,9 +36,9 @@ locked in `poetry.lock` for reproducible builds.
 
 | Asset Name | Category | Version Constraint | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Python** | Runtime | >=3.10, <3.13 | Application runtime |
-| **Django** | Web Framework | ~5.2.15 | Core application framework |
-| **sqlparse** | Database | >=0.6.0 | SQL parsing/formatting (transitive dep of Django `db.backends`; pinned to address PYSEC-2026-3696/3697/3698/3699) |
+| **Python** | Runtime | >=3.11.5, <3.13 | Application runtime |
+| **Django** | Web Framework | ~5.2.20 | Core application framework |
+| **sqlparse** | Database | >=0.6.1 | SQL parsing/formatting (transitive dep of Django `db.backends`; pinned to address PYSEC-2026-3696/3697/3698/3699 and CVE-2026-112307) |
 | **django-environ** | Configuration | ^0.11.2 | Environment variable management |
 | **psycopg2-binary** | Database Driver | ^2.9.9 | PostgreSQL connectivity |
 | **Jinja2** | Templating | ^3.1.4 | Template rendering |
@@ -50,12 +50,13 @@ locked in `poetry.lock` for reproducible builds.
 | **itsdangerous** | Security | ^2.2.0 | Signed token generation |
 | **PyYAML** | Serialisation | ^6.0.2 | Configuration parsing |
 | **nhs-number** | NHS | ^1.3.6 | NHS number validation |
-| **djangorestframework** | API | ^3.15.2 | REST API framework |
+| **djangorestframework** | API | ^3.18.2 | REST API framework |
 | **django-csp** | Security | ^4.0 | Content Security Policy headers |
 | **gunicorn** | WSGI Server | ^22.0.0 | Production application server |
 | **djangorestframework-simplejwt** | Authentication | ^5.3.1 | JWT token management |
 | **markdown** | Content | >=3.10.1 | Markdown rendering |
 | **pymdown-extensions** | Content | >=11.0.1 | Extended Markdown support |
+| **nh3** | Security | >=0.2.20 | HTML sanitisation of rendered Markdown (content blocks) |
 | **pygments** | Syntax | ^2.20.0 | Code highlighting |
 | **inflection** | Utilities | ^0.5.1 | String inflection |
 | **uritemplate** | API | ^4.1.1 | URI template handling |
@@ -63,19 +64,22 @@ locked in `poetry.lock` for reproducible builds.
 | **beautifulsoup4** | Parsing | ^4.12.0 | HTML parsing |
 | **requests** | HTTP | ^2.33.0 | HTTP client |
 | **hvac** | Vault | ^2.4.0 | HashiCorp Vault client |
-| **pillow** | Imaging | ^12.3.0 | Image processing |
+| **pillow** | Imaging | ^13.0.0 | Image processing |
 | **qrcode** | 2FA | ^8.0 | QR code generation for TOTP |
 | **django-otp** | Authentication | ^1.6.3 | TOTP/MFA support |
 | **marshmallow** | Serialisation | ^3.26.2 | Data validation and serialisation |
 | **click** | Utilities | >=8.3.3 | CLI helper (transitive via `black`; pinned to address PYSEC-2026-2132) |
-| **pip** | Tooling | >=26.1.2,<27 | Package installer (pinned for PYSEC-2026-1703/196/2875/2876) |
-| **urllib3** | HTTP | >=2.7.0 | HTTP library (transitive; pinned for CVE-2026-44431/44432) |
+| **pip** | Tooling | >=26.2,<27 | Package installer (pinned for PYSEC-2026-1703/196/2875/2876) |
+| **urllib3** | HTTP | >=2.8.0 | HTTP library (transitive; pinned for CVE-2026-44431/44432) |
 | **idna** | DNS | >=3.15 | Internationalised domain names (transitive; pinned for CVE-2026-45409) |
-| **pyjwt** | Authentication | >=2.13.0 | JWT library (pinned for PYSEC-2026-175/177/178/179) |
+| **pyjwt** | Authentication | >=2.14.0 | JWT library (pinned for PYSEC-2026-175/177/178/179) |
+| **pycountry** | Data | ^26.2.16 | ISO 3166 country reference data (external datasets) |
+| **defusedxml** | Security | ^0.7.1 | Safe XML parsing for document extraction |
+| **dnspython** | Networking | ^2.7 | DNS resolution for email deliverability checks |
 
 ### Active Vulnerability Exceptions
 
-See `vulnerability-patch-log.md` §1 for the canonical, maintained list of active exceptions. The exceptions there are all dev-only transitive dependencies of isolated pre-commit tooling (`ggshield`/`pip-audit`); none ship to production.
+See `vulnerability-patch-log.md` §1 for the canonical, maintained list of active exceptions. Dev-only exceptions are transitive dependencies of isolated pre-commit tooling (`ggshield`/`pip-audit`) and do not ship to production. Any exception covering a production dependency (currently `pillow` CVE-2026-137940, pending an upstream patched release) is recorded there with its justification and review date.
 
 ---
 
@@ -93,10 +97,10 @@ container images.
 | **pytest-playwright** | Testing | ^0.7.0 | End-to-end browser testing |
 | **axe-playwright-python** | Accessibility | ^0.1.5 | Automated accessibility testing |
 | **ruff** | Code Quality | ^0.15.6 | Linting |
-| **black** | Code Quality | ^26.3.1 | Code formatting |
+| **black** | Code Quality | ^26.10.1 | Code formatting |
 | **isort** | Code Quality | ^8.0.1 | Import sorting |
 | **django-stubs** | Type Checking | ^5.0.4 | Django type annotations |
-| **virtualenv** | Environment | ^20.36.1 | Virtual environment management |
+| **virtualenv** | Environment | >=21.14.9 | Virtual environment management |
 | **pip-audit** | Security | ^2.10.0 | Dependency vulnerability scanning |
 
 ---
@@ -111,7 +115,7 @@ CSS. No JavaScript framework is shipped to the browser.
 | **Tailwind CSS** | CSS Framework | ^4.1.17 | Utility-first CSS generation |
 | **@tailwindcss/cli** | Build Tool | ^4.1.17 | CSS compilation |
 | **@tailwindcss/typography** | CSS Plugin | ^0.5.19 | Prose typography styles |
-| **DaisyUI** | Component Library | 5.6.7 | UI component themes |
+| **DaisyUI** | Component Library | 5.8.2 | UI component themes |
 
 ---
 
@@ -122,11 +126,11 @@ Served from `checktick_app/static/` with SHA-384 Subresource Integrity
 
 | Asset Name | Version | SRI Verified | Purpose |
 | :--- | :--- | :--- | :--- |
-| **HTMX** | 2.0.10 | ✅ Yes | Dynamic HTML updates without JavaScript |
-| **ReDoc** | 2.5.3 | ✅ Yes | API documentation rendering |
-| **axe-core** | 4.12.1 | ✅ Yes | Accessibility testing |
+| **HTMX** | 2.0.11 | ✅ Yes | Dynamic HTML updates without JavaScript |
+| **ReDoc** | 3.4.2 | ✅ Yes | API documentation rendering |
+| **axe-core** | 4.14.1 | ✅ Yes | Accessibility testing |
 | **SortableJS** | 1.15.7 | ✅ Yes | Drag-and-drop UI |
-| **NHS Frontend** | 8.1.0 | ✅ Yes | NHS design system styling |
+| **NHS Frontend** | 10.7.2 | ✅ Yes | NHS design system styling |
 
 ---
 

@@ -43,7 +43,8 @@ jobs:
             --ignore-vuln PYSEC-2025-183 \
             --ignore-vuln GHSA-6v7p-g79w-8964 \
             --ignore-vuln PYSEC-2026-2270 \
-            --ignore-vuln PYSEC-2026-3447
+            --ignore-vuln PYSEC-2026-3447 \
+            --ignore-vuln CVE-2026-137940
 
   codeql:
     name: CodeQL Analysis
